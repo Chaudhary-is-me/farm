@@ -2753,6 +2753,31 @@
     .ci-reason { display: flex; flex-direction: column; gap: 6px; width: 100%; font-weight: 600; font-size: 14px; }
     .ci-reason textarea { width: 100%; box-sizing: border-box; }
     .coll-media { display: inline-block; margin: 2px 0 0 6px; padding: 2px 8px; min-height: 0; font-size: 12px; font-weight: 600; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--accent-light); color: var(--accent-dark); cursor: pointer; vertical-align: middle; }
+    /* Voice player: drawn from the stored loudness shape, moved by audio.currentTime */
+    .vp { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-width: 0; }
+    .vp-btn { flex: none; width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+    .vp-bars { position: relative; flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; gap: 2px; cursor: pointer; touch-action: none; }
+    .vp-bars i { flex: 1; min-width: 1px; border-radius: 2px; background: var(--line-strong); pointer-events: none; }
+    .vp-bars i.on { background: var(--accent); }
+    .vp-flat .vp-bars i { opacity: .55; }
+    .vp-line { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent-dark); border-radius: 1px; pointer-events: none; }
+    .vp-time { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* Tap-to-record: red dot, live bars, timer */
+    .cl-rec { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .cl-rec:disabled { opacity: .55; }
+    .cl-dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35); animation: clPulse 1s ease-in-out infinite; }
+    .cl-vidrec .cl-dot { background: var(--bad); box-shadow: none; }
+    .cl-mic, .cl-cam { width: 12px; height: 12px; border-radius: 50%; background: var(--bad); }
+    @keyframes clPulse { 50% { opacity: .35; } }
+    .cl-live { display: flex; align-items: center; gap: 3px; height: 44px; margin-top: 8px; }
+    .cl-live i { flex: 1; height: 6%; border-radius: 2px; background: var(--bad); transition: height .06s linear; }
+    .cl-vidwrap { position: relative; margin-bottom: 8px; }
+    .cl-vid, .ci-vid { display: block; width: 100%; max-height: 360px; background: #000; border-radius: 10px; }
+    .cl-vidrec { position: absolute; top: 8px; left: 8px; display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .ci-video { display: flex; flex-direction: column; gap: 4px; }
+    .ci-vplay { position: relative; display: block; width: 100%; min-height: 120px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #1b2420; color: #fff; overflow: hidden; }
+    .ci-thumb img { display: block; width: 100%; max-height: 260px; object-fit: contain; }
+    .ci-vlabel { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: rgba(0,0,0,.65); font-size: 14px; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -4565,7 +4590,7 @@ function moneyRate(v) { return `${state.settings.currency || 'Rs'} ${n(v).toLoca
       const opening = [], tx = [];
       if(bucket === 'credit' && !flockId) (state.openingBuyerBaqaya||[]).filter(b=>b.partyId===pid).forEach(b=>opening.push({id:b.id, d:b.date||'', t:'Opening Baqaya', sub:b.flockLabel||'Old balance', amt:n(b.amount), delta:n(b.amount)}));
       state.sales.filter(x=>x.partyId===pid && saleBucketOf(x)===bucket && (!flockId || x.flockId===flockId)).forEach(x=>tx.push({id:x.id, d:x.date, t:'Sale', sub:`${n(x.netKg).toLocaleString()} kg · Paid ${money(x.paid)}`, amt:n(x.total), delta:n(x.total)-n(x.paid)}));
-      if(!flockId) state.buyerPayments.filter(x=>x.partyId===pid && paymentBucketOf(x)===bucket).forEach(x=>tx.push({id:x.id, d:x.date, t:'Payment', sub:(x.method||'')+(x.recoveredBy?' · Recovered by '+x.recoveredBy:''), amt:n(x.amount), delta:-n(x.amount), media:(x.photoId||x.audioId)?x.id:''}));
+      if(!flockId) state.buyerPayments.filter(x=>x.partyId===pid && paymentBucketOf(x)===bucket).forEach(x=>tx.push({id:x.id, d:x.date, t:'Payment', sub:(x.method||'')+(x.recoveredBy?' · Recovered by '+x.recoveredBy:''), amt:n(x.amount), delta:-n(x.amount), media:(x.photoId||x.audioId||x.videoId)?x.id:''}));
       const rows = [...opening, ...sortOldestFirst(tx, 'd')];
       let run = 0;
       rows.forEach(r=>{ run += r.delta; r.running = run; });
@@ -11965,7 +11990,7 @@ document.addEventListener('change',function(e){
     fb: null, user: null, role: null,          // collector side
     ownerUid: null, inbox: [], inboxReady: false // owner side
   };
-  const PART_CHARS = 700000;                    // base64 per media document (rules cap 800000)
+  let PART_CHARS = 700000;                    // base64 per media document (rules cap 800000)
   const PHOTO_LONG = 800, PHOTO_TARGET = 30 * 1024, PHOTO_CAP = 60 * 1024;
   const VOICE_MAX_S = 60, VOICE_BPS = 16000, VOICE_CAP = 2400 * 1024;
   const OVER_MSG = 'More than the outstanding balance. Check the amount.';
@@ -12089,14 +12114,55 @@ document.addEventListener('change',function(e){
     return out;
   }
   C._mediaDocs = (...a) => mediaDocs(...a);
+  // Files go up first, in small batches (one huge batch is cancelled by the server
+  // and then blocks every write behind it). The entry itself goes LAST, so the owner
+  // can never see an entry whose parts are not all there, and the phone shows it as
+  // sent only once the entry has arrived.
+  let BATCH_CHARS = 1400000;
+  // Tests only: smaller parts and batches, so a short video still spans several batches.
+  C._tune = o => { if (o.partChars) PART_CHARS = o.partChars; if (o.batchChars) BATCH_CHARS = o.batchChars; };
   async function sendOne(item) {
-    const fb = C.fb, s = fb.store, farm = C.role.farm, by = C.role.uid;
-    const batch = s.writeBatch(fb.db);
-    const e = item.entry;
-    if (item.photo && item.photo.b64) mediaDocs(e.photoId, 'photo', item.photo, e.id, by).forEach(([id, d]) => batch.set(s.doc(fb.db, 'farms', farm, 'media', id), d));
-    if (item.audio && item.audio.b64) mediaDocs(e.audioId, 'audio', item.audio, e.id, by).forEach(([id, d]) => batch.set(s.doc(fb.db, 'farms', farm, 'media', id), d));
-    batch.set(s.doc(fb.db, 'farms', farm, 'inbox', e.id), Object.assign({}, e, { sentAt: new Date().toISOString() }));
-    await batch.commit();
+    const fb = C.fb, s = fb.store, farm = C.role.farm, by = C.role.uid, e = item.entry;
+    const media = [];
+    [['photo', e.photoId], ['audio', e.audioId], ['thumb', e.thumbId], ['video', e.videoId]].forEach(([k, mid]) => {
+      const m = item[k];
+      if (m && m.b64 && mid) mediaDocs(mid, k, m, e.id, by).forEach(x => media.push(x));
+    });
+    item.sentDocs = item.sentDocs || [];
+    const todo = media.filter(([id]) => !item.sentDocs.includes(id));
+    const groups = [];
+    let g = [], size = 0;
+    todo.forEach(x => {
+      const c = x[1].data.length;
+      if (g.length && size + c > BATCH_CHARS) { groups.push(g); g = []; size = 0; }
+      g.push(x); size += c;
+    });
+    if (g.length) groups.push(g);
+    const ref = id => s.doc(fb.db, 'farms', farm, 'media', id);
+    item.partsTotal = media.length;
+    for (const grp of groups) {
+      try {
+        const b = s.writeBatch(fb.db);
+        grp.forEach(([id, d]) => b.set(ref(id), d));
+        await b.commit();
+      } catch (err) {
+        if (!err || err.code !== 'permission-denied') throw err;
+        // Some of these arrived on an earlier try (the answer was lost). A collector may
+        // only create, so a part that is already there is refused: send one at a time,
+        // and a refusal means "already there".
+        for (const [id, d] of grp) {
+          try { const b = s.writeBatch(fb.db); b.set(ref(id), d); await b.commit(); }
+          catch (e2) { if (!e2 || e2.code !== 'permission-denied') throw e2; }
+        }
+      }
+      grp.forEach(([id]) => item.sentDocs.push(id));
+      item.partsDone = item.sentDocs.length;
+      await qPut(item);
+      paintAll();
+    }
+    const b = s.writeBatch(fb.db);
+    b.set(s.doc(fb.db, 'farms', farm, 'inbox', e.id), Object.assign({}, e, { sentAt: new Date().toISOString() }));
+    await b.commit();
   }
   async function alreadyThere(id) {
     try {
@@ -12111,6 +12177,8 @@ document.addEventListener('change',function(e){
     // The photo and voice note now live in the cloud. Only the words stay here.
     if (item.photo) item.photo = { mime: item.photo.mime, size: item.photo.size };
     if (item.audio) item.audio = { mime: item.audio.mime, size: item.audio.size, secs: item.audio.secs };
+    if (item.video) item.video = { mime: item.video.mime, size: item.video.size, secs: item.video.secs };
+    if (item.thumb) item.thumb = { mime: item.thumb.mime, size: item.thumb.size };
     await qPut(item);
   }
   C.pump = async function () {
@@ -12123,6 +12191,9 @@ document.addEventListener('change',function(e){
       paintNet();
       sendOne(item).then(() => markSent(item), async err => {
         if (err && err.code === 'permission-denied' && await alreadyThere(item.id)) return markSent(item);
+        // Refused and not there: the setup is not finished. Nothing counts as sent, so
+        // every part goes again once it is.
+        if (err && err.code === 'permission-denied') item.sentDocs = [];
         item.err = (err && err.code === 'permission-denied')
           ? 'Not accepted by the cloud. Ask Chaudhary to finish the collector setup.'
           : '';
@@ -12175,7 +12246,8 @@ document.addEventListener('change',function(e){
       let status = it.local === 'queued' ? 'Waiting to send' : 'Waiting';
       if (s && s.status === 'approved') status = 'Approved';
       if (s && s.status === 'rejected') status = 'Rejected';
-      return Object.assign({}, it.entry, { status, reason: s && s.reason || '', err: it.err || '' });
+      const progress = it.local === 'queued' && it.partsTotal > 1 && it.partsDone ? it.partsDone + ' of ' + it.partsTotal + ' files sent' : '';
+      return Object.assign({}, it.entry, { status, reason: s && s.reason || '', err: it.err || '', progress });
     });
     C.mine.forEach(x => { if (!local.some(l => l.id === x.id)) out.push(Object.assign({}, x, { status: x.status === 'approved' ? 'Approved' : x.status === 'rejected' ? 'Rejected' : 'Waiting' })); });
     return out.sort((a, b) => String(b.collectedAt).localeCompare(String(a.collectedAt)));
@@ -12191,7 +12263,8 @@ document.addEventListener('change',function(e){
   C._available = partyAvailable;
 
   // ── Collector: screen ───────────────────────────────────────────
-  const ui = { tab: 'new', search: '', partyId: '', method: 'Cash', formId: '', photo: null, audio: null, busy: false, msg: '' };
+  const ui = { tab: 'new', search: '', partyId: '', method: 'Cash', formId: '', photo: null, audio: null, video: null, busy: false, msg: '' };
+  C._ui = () => ui;
   C.start = function (fb, user, role) {
     C.fb = fb || C.fb;
     C.user = user || C.user;
@@ -12338,11 +12411,14 @@ document.addEventListener('change',function(e){
         <div class="cl-lbl">Voice note <span class="cl-opt">optional, up to 1 minute</span>
           <div id="clVoice"></div>
         </div>
+        <div class="cl-lbl">Video <span class="cl-opt">optional, up to 20 seconds</span>
+          <div id="clVideo"></div>
+        </div>
         <p class="cl-err" id="clErr" role="alert"></p>
         <button type="submit" class="cl-send" id="clSend">Send for approval</button>
       </form>`;
     paintFormHead(entries);
-    paintMethod(); paintPhoto(); paintVoice();
+    paintMethod(); paintPhoto(); paintVoice(); paintVideo();
   }
   function paintMethod() {
     const c = document.getElementById('clCash'), b = document.getElementById('clBank');
@@ -12416,103 +12492,477 @@ document.addEventListener('change',function(e){
   }
   C.dropPhoto = function () { if (ui.photo && ui.photo.url) URL.revokeObjectURL(ui.photo.url); ui.photo = null; paintPhoto(); };
 
-  // ── Voice: hold to record, 60 s at most, speech quality ─────────
-  const rec = { state: 'idle', mr: null, stream: null, chunks: [], t0: 0, timer: null, stopAsked: false, err: '' };
+  // ── Voice and video: tap to start, tap to stop ──────────────────
+  // A MediaRecorder WebM file carries no duration in its header: the browser
+  // reports Infinity and the built-in player cannot draw its progress. So the
+  // length is measured while recording, the loudness shape is sampled from the
+  // microphone at the same time, and both travel with the note. Our own player
+  // draws from those and follows audio.currentTime.
   const VOICE_TYPES = ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'];
-  function pickVoiceType() {
+  const VIDEO_TYPES = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm'];
+  const VIDEO_MAX_S = 20, VIDEO_VBPS = 150000, VIDEO_CAP = 4 * 1024 * 1024, THUMB_CAP = 15 * 1024;
+  const PEAKS = 40, LIVE_BARS = 28;
+  function pickType(list) {
     if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
-    return VOICE_TYPES.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+    return list.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
   }
+  const pickVoiceType = () => pickType(VOICE_TYPES);
   C.pickVoiceType = pickVoiceType;
-  const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  C.pickVideoType = () => pickType(VIDEO_TYPES);
+  const mmss = s => { s = Math.max(0, num(s)); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+  C._mmss = mmss;
+  const baseMime = (m, fallback) => { m = String(m || fallback || ''); return m.split(';')[0] || fallback; };
+
+  // Loudness samples -> PEAKS bars, 0..100, loudest = 100.
+  function toPeaks(levels) {
+    if (!levels || levels.length < 2) return null;
+    const out = [];
+    for (let i = 0; i < PEAKS; i++) {
+      const a = Math.floor(i * levels.length / PEAKS), b = Math.max(a + 1, Math.floor((i + 1) * levels.length / PEAKS));
+      let m = 0;
+      for (let j = a; j < b && j < levels.length; j++) m = Math.max(m, levels[j]);
+      out.push(m);
+    }
+    const top = Math.max.apply(null, out) || 1;
+    return out.map(v => Math.max(4, Math.round(v / top * 100)));
+  }
+  C._toPeaks = toPeaks;
+  // For a note recorded before peaks were stored: decode it once and measure.
+  async function analyseBlob(blob) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const ac = new AC();
+    try {
+      const buf = await new Promise((res, rej) => {
+        blob.arrayBuffer().then(ab => {
+          const p = ac.decodeAudioData(ab, res, rej);
+          if (p && p.then) p.then(res, rej);
+        }, rej);
+      });
+      const ch = buf.getChannelData(0), step = Math.max(1, Math.floor(ch.length / (PEAKS * 8))), levels = [];
+      for (let i = 0; i < ch.length; i += step) {
+        let m = 0;
+        for (let j = i; j < i + step && j < ch.length; j++) { const v = Math.abs(ch[j]); if (v > m) m = v; }
+        levels.push(m);
+      }
+      return { secs: buf.duration, peaks: toPeaks(levels) };
+    } catch (e) { return null; }
+    finally { try { ac.close(); } catch (e) {} }
+  }
+  C._analyseBlob = analyseBlob;
+  // A WebM or Ogg recording has no index, so a browser cannot seek in it or tell its
+  // length. Decode it once and play an exact 16 kHz WAV copy instead: known length,
+  // precise seeking, every browser. The original stays the download.
+  async function decodeToWav(blob) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const ac = new AC();
+    try {
+      const buf = await new Promise((res, rej) => {
+        blob.arrayBuffer().then(ab => { const p = ac.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }, rej);
+      });
+      const src = buf.getChannelData(0), rate = 16000, ratio = buf.sampleRate / rate;
+      const n = Math.max(1, Math.floor(src.length / ratio));
+      const out = new DataView(new ArrayBuffer(44 + n * 2));
+      const str = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true);
+      out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true);
+      out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * 2, true);
+      const levels = [], per = Math.max(1, Math.floor(n / (PEAKS * 8)));
+      let m = 0;
+      for (let i = 0; i < n; i++) {
+        const v = Math.max(-1, Math.min(1, src[Math.floor(i * ratio)] || 0));
+        out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+        m = Math.max(m, Math.abs(v));
+        if ((i + 1) % per === 0) { levels.push(m); m = 0; }
+      }
+      return { url: URL.createObjectURL(new Blob([out], { type: 'audio/wav' })), secs: buf.duration, peaks: toPeaks(levels) };
+    } catch (e) { return null; }
+    finally { try { ac.close(); } catch (e) {} }
+  }
+  C._decodeToWav = decodeToWav;
+  // Ask a WebM with no duration for its real length: jump far past the end, the
+  // browser works the length out, then come back to the start.
+  function fixDuration(el, ms) {
+    return new Promise(res => {
+      if (isFinite(el.duration) && el.duration > 0) return res(el.duration);
+      let done = false;
+      const end = v => { if (done) return; done = true; el.removeEventListener('durationchange', onDc); try { el.currentTime = 0; } catch (e) {} res(v); };
+      const onDc = () => { if (isFinite(el.duration) && el.duration > 0) end(el.duration); };
+      el.addEventListener('durationchange', onDc);
+      const go = () => { try { el.currentTime = 1e7; } catch (e) { end(null); } };
+      if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', () => { onDc(); if (!done) go(); }, { once: true });
+      setTimeout(() => end(isFinite(el.duration) ? el.duration : null), ms || 3000);
+    });
+  }
+  C._fixDuration = fixDuration;
+
+  // One recorder for both kinds; only one can run at a time.
+  const rec = { kind: '', state: 'idle', mr: null, stream: null, chunks: [], tStart: 0, timer: null, levels: [],
+    actx: null, analyser: null, raf: 0, thumb: null, err: { voice: '', video: '' }, hint: { voice: '', video: '' } };
+  C._rec = rec;
+  const MIC_MSG = 'This phone did not allow the microphone, so there is no voice note. Allow the microphone for this site in the browser settings, or send the entry without one.';
+  const CAM_MSG = 'This phone did not allow the camera, so there is no video. Allow the camera for this site in the browser settings, or send the entry without one.';
+  function stopTracks(s) { try { s.getTracks().forEach(t => t.stop()); } catch (e) {} }
+  function startMeter(stream) {
+    rec.levels = [];
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || !stream.getAudioTracks().length) return;
+      rec.actx = new AC();
+      if (rec.actx.resume) rec.actx.resume();
+      rec.analyser = rec.actx.createAnalyser();
+      rec.analyser.fftSize = 1024;
+      rec.actx.createMediaStreamSource(stream).connect(rec.analyser);
+      const data = new Uint8Array(rec.analyser.fftSize);
+      let last = 0;
+      const tick = t => {
+        if (rec.state !== 'recording') return;
+        if (t - last >= 50) {
+          last = t;
+          rec.analyser.getByteTimeDomainData(data);
+          let m = 0;
+          for (let i = 0; i < data.length; i++) { const v = Math.abs(data[i] - 128); if (v > m) m = v; }
+          rec.levels.push(m / 128);
+          paintLiveBars();
+        }
+        rec.raf = requestAnimationFrame(tick);
+      };
+      rec.raf = requestAnimationFrame(tick);
+    } catch (e) { rec.analyser = null; }
+  }
+  function stopMeter() {
+    cancelAnimationFrame(rec.raf);
+    try { if (rec.actx) rec.actx.close(); } catch (e) {}
+    rec.actx = null; rec.analyser = null;
+  }
+  function paintLiveBars() {
+    const box = document.getElementById('clLive');
+    if (!box) return;
+    const last = rec.levels.slice(-LIVE_BARS);
+    const bars = box.children;
+    for (let i = 0; i < bars.length; i++) {
+      const v = last[last.length - bars.length + i];
+      bars[i].style.height = (v === undefined ? 6 : Math.max(6, Math.min(100, v * 160))) + '%';
+    }
+  }
+  function tickTimer() {
+    const s = (performance.now() - rec.tStart) / 1000;
+    const max = rec.kind === 'video' ? VIDEO_MAX_S : VOICE_MAX_S;
+    const t = document.getElementById(rec.kind === 'video' ? 'clVidTimer' : 'clTimer');
+    if (t) t.textContent = mmss(s) + ' / ' + mmss(max);
+    if (s >= max) stopRec();
+  }
+
+  C.voiceTap = async function () {
+    if (rec.state === 'recording' && rec.kind === 'voice') { stopRec(); return; }
+    if (rec.state !== 'idle') return;
+    rec.err.voice = ''; rec.hint.voice = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      rec.err.voice = 'This phone cannot record a voice note here. You can still send the entry without one.'; paintVoice(); return;
+    }
+    rec.state = 'asking'; rec.kind = 'voice'; paintVoice();
+    let stream;
+    try {
+      // Asked only now, on the first tap.
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      rec.state = 'idle'; rec.kind = ''; rec.err.voice = MIC_MSG; paintVoice(); return;
+    }
+    C.recordFrom(stream, pickVoiceType());
+  };
+  // Split out so a test can feed it any stream.
+  C.recordFrom = function (stream, type) { startRecorder('voice', stream, type, { audioBitsPerSecond: VOICE_BPS }); };
+
+  C.videoTap = async function () {
+    if (rec.state === 'recording' && rec.kind === 'video') { stopRec(); return; }
+    if (rec.state !== 'idle') return;
+    rec.err.video = ''; rec.hint.video = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      rec.err.video = 'This phone cannot record video here. You can still send the entry without one.'; paintVideo(); return;
+    }
+    rec.state = 'asking'; rec.kind = 'video'; paintVideo();
+    const video = { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 15 } };
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video, audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    } catch (e) {
+      // Camera allowed but not the microphone: a silent video is still worth having.
+      try { stream = await navigator.mediaDevices.getUserMedia({ video }); } catch (e2) { stream = null; }
+    }
+    if (!stream) { rec.state = 'idle'; rec.kind = ''; rec.err.video = CAM_MSG; paintVideo(); return; }
+    C.recordVideoFrom(stream, C.pickVideoType());
+  };
+  C.recordVideoFrom = function (stream, type) {
+    startRecorder('video', stream, type, { videoBitsPerSecond: VIDEO_VBPS, audioBitsPerSecond: VOICE_BPS });
+  };
+
+  function startRecorder(kind, stream, type, bits) {
+    let mr;
+    try { mr = new MediaRecorder(stream, Object.assign({}, bits, type ? { mimeType: type } : {})); }
+    catch (e) { try { mr = new MediaRecorder(stream, bits); } catch (e2) { mr = null; } }
+    if (!mr) {
+      stopTracks(stream); rec.state = 'idle'; rec.kind = '';
+      rec.err[kind] = kind === 'video' ? CAM_MSG : MIC_MSG;
+      kind === 'video' ? paintVideo() : paintVoice(); return;
+    }
+    rec.kind = kind; rec.mr = mr; rec.stream = stream; rec.chunks = []; rec.thumb = null;
+    mr.ondataavailable = ev => { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
+    mr.onstop = () => finishRecording(kind, mr, type);
+    rec.state = 'recording';
+    if (kind === 'video') paintVideo(); else paintVoice();
+    if (kind === 'voice') startMeter(stream);
+    mr.start(1000);
+    rec.tStart = performance.now();
+    clearInterval(rec.timer);
+    rec.timer = setInterval(tickTimer, 200);
+    if (kind === 'video') grabThumb();
+  }
+  function stopRec() {
+    if (rec.state === 'recording' && rec.mr && rec.mr.state !== 'inactive') {
+      rec.tStop = performance.now();
+      try { rec.mr.stop(); } catch (e) {}
+    }
+  }
+  C.stopRec = stopRec;
+  function finishRecording(kind, mr, type) {
+    const max = kind === 'video' ? VIDEO_MAX_S : VOICE_MAX_S;
+    const secs = Math.round(Math.min(max, ((rec.tStop || performance.now()) - rec.tStart) / 1000) * 10) / 10;
+    clearInterval(rec.timer);
+    stopMeter();
+    stopTracks(rec.stream);
+    const fallback = kind === 'video' ? 'video/webm' : 'audio/webm';
+    const mime = baseMime(mr.mimeType || type, fallback);
+    const blob = new Blob(rec.chunks, { type: mime });
+    const peaks = kind === 'voice' ? toPeaks(rec.levels) : null;
+    rec.chunks = []; rec.state = 'idle'; rec.kind = ''; rec.tStop = 0;
+    if (kind === 'voice') {
+      if (secs < 0.8 || blob.size < 500) { rec.hint.voice = 'Too short. Tap, speak, then tap again to stop.'; paintVoice(); return; }
+      if (blob.size > VOICE_CAP) { rec.hint.voice = 'That recording is too large to send. Record a shorter one.'; paintVoice(); return; }
+      ui.audio = { blob, url: URL.createObjectURL(blob), size: blob.size, secs, mime, peaks };
+      paintVoice();
+      if (C._onVoice) C._onVoice(ui.audio);
+    } else {
+      if (secs < 0.8 || blob.size < 1000) { rec.hint.video = 'Too short. Tap to start, then tap again to stop.'; paintVideo(); return; }
+      if (blob.size > VIDEO_CAP) { rec.hint.video = 'That video is too large to send. Record a shorter one.'; paintVideo(); return; }
+      ui.video = { blob, url: URL.createObjectURL(blob), size: blob.size, secs, mime, thumb: rec.thumb };
+      paintVideo();
+      if (C._onVideo) C._onVideo(ui.video);
+    }
+  }
+  // A small JPEG of the first frame, for the preview in the inbox.
+  function grabThumb() {
+    const v = document.getElementById('clVidLive');
+    if (!v) return;
+    const take = async () => {
+      if (rec.thumb || !v.videoWidth) return;
+      const w0 = v.videoWidth, h0 = v.videoHeight, sc = Math.min(1, 320 / Math.max(w0, h0));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(w0 * sc); cv.height = Math.round(h0 * sc);
+      cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+      for (const q of [0.7, 0.55, 0.4, 0.3]) {
+        const b = await toJpeg(cv, q);
+        if (b && (b.size <= THUMB_CAP || q === 0.3)) { rec.thumb = { blob: b, size: b.size, url: URL.createObjectURL(b) }; return; }
+      }
+    };
+    if (v.readyState >= 2) take(); else v.addEventListener('loadeddata', () => setTimeout(take, 100), { once: true });
+  }
+
+  // ── The voice note on the form ──────────────────────────────────
   function paintVoice() {
     const box = document.getElementById('clVoice');
     if (!box) return;
-    if (rec.err) {
-      box.innerHTML = `<p class="cl-warn">${esc(rec.err)}</p>`;
+    const busy = rec.kind === 'video' && rec.state !== 'idle';
+    if (rec.err.voice) { box.innerHTML = `<p class="cl-warn">${esc(rec.err.voice)}</p>`; return; }
+    if (rec.kind === 'voice' && rec.state === 'recording') {
+      box.innerHTML = `<button type="button" id="clRec" class="cl-rec live" onclick="__collector.voiceTap()" aria-label="Stop recording">
+          <span class="cl-dot"></span>Stop</button>
+        <div class="cl-live" id="clLive" aria-hidden="true">${'<i></i>'.repeat(LIVE_BARS)}</div>
+        <div class="cl-timer" id="clTimer">0:00 / 1:00</div>`;
       return;
     }
-    if (ui.audio && rec.state === 'idle') {
-      box.innerHTML = `<div class="cl-vdone"><audio controls preload="metadata" src="${ui.audio.url}"></audio>
-        <span>${mmss(ui.audio.secs)} · ${kb(ui.audio.size)}</span>
+    if (rec.kind === 'voice' && rec.state === 'asking') {
+      box.innerHTML = `<button type="button" id="clRec" class="cl-rec" disabled>Asking for the microphone...</button>`;
+      return;
+    }
+    if (ui.audio) {
+      box.innerHTML = `<div class="cl-vdone">${voicePlayer('form', { url: ui.audio.url, secs: ui.audio.secs, peaks: ui.audio.peaks })}
+        <span>${kb(ui.audio.size)}</span>
         <div class="cl-two"><button type="button" class="cl-btn" onclick="__collector.dropVoice(true)">Re-record</button>
-        <button type="button" class="cl-btn" onclick="__collector.dropVoice(false)">Remove</button></div></div>`;
+        <button type="button" class="cl-btn" onclick="__collector.dropVoice(false)">Delete</button></div></div>`;
       return;
     }
-    const live = rec.state === 'recording';
-    box.innerHTML = `<button type="button" id="clRec" class="cl-rec${live ? ' live' : ''}" aria-label="Hold to record a voice note">
-        ${live ? 'Recording... let go to stop' : 'Hold to record'}</button>
-      <div class="cl-timer" id="clTimer">${live ? mmss((Date.now() - rec.t0) / 1000) + ' / 1:00' : (rec.hint || 'Hold the button and speak. Let go to stop.')}</div>`;
-    const b = document.getElementById('clRec');
-    b.addEventListener('pointerdown', ev => { ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (e) {} startRec(); });
-    ['pointerup', 'pointercancel'].forEach(t => b.addEventListener(t, () => stopRec()));
-    b.addEventListener('contextmenu', ev => ev.preventDefault());
-    b.addEventListener('keydown', ev => { if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) { ev.preventDefault(); startRec(); } });
-    b.addEventListener('keyup', ev => { if (ev.key === ' ' || ev.key === 'Enter') stopRec(); });
+    box.innerHTML = `<button type="button" id="clRec" class="cl-rec" onclick="__collector.voiceTap()"${busy ? ' disabled' : ''}>
+        <span class="cl-mic"></span>Tap to record</button>
+      <div class="cl-timer" id="clTimer">${esc(rec.hint.voice || 'Tap once to start, tap again to stop. Up to 1 minute.')}</div>`;
   }
-  const MIC_MSG = 'This phone did not allow the microphone, so there is no voice note. You can still send the entry without one.';
-  async function startRec() {
-    if (rec.state !== 'idle') return;
-    rec.stopAsked = false; rec.hint = '';
-    const type = pickVoiceType();
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-      rec.err = 'This phone cannot record a voice note here. You can still send the entry without one.'; paintVoice(); return;
-    }
-    rec.state = 'asking';
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    } catch (e) {
-      rec.state = 'idle'; rec.err = MIC_MSG; paintVoice(); return;
-    }
-    // Let go while the phone was still asking for permission: nothing to keep.
-    if (rec.stopAsked) {
-      stream.getTracks().forEach(t => t.stop());
-      rec.state = 'idle'; rec.hint = 'Microphone ready. Now hold the button and speak.'; paintVoice(); return;
-    }
-    C.recordFrom(stream, type);
-  }
-  // Split out so a test can feed it a synthetic stream.
-  C.recordFrom = function (stream, type) {
-    let mr;
-    try { mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: VOICE_BPS }, type ? { mimeType: type } : {})); }
-    catch (e) { try { mr = new MediaRecorder(stream); } catch (e2) { stream.getTracks().forEach(t => t.stop()); rec.state = 'idle'; rec.err = MIC_MSG; paintVoice(); return; } }
-    rec.mr = mr; rec.stream = stream; rec.chunks = [];
-    mr.ondataavailable = ev => { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
-    mr.onstop = () => {
-      const secs = Math.min(VOICE_MAX_S, (Date.now() - rec.t0) / 1000);
-      try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
-      clearInterval(rec.timer);
-      rec.state = 'idle';
-      const blob = new Blob(rec.chunks, { type: (mr.mimeType || type || 'audio/webm').split(';')[0] === 'audio/mp4' ? 'audio/mp4' : (mr.mimeType || type || 'audio/webm') });
-      rec.chunks = [];
-      if (secs < 0.8 || blob.size < 500) { rec.hint = 'Too short. Hold the button while you speak.'; paintVoice(); return; }
-      if (blob.size > VOICE_CAP) { rec.hint = 'That recording is too large to send. Record a shorter one.'; paintVoice(); return; }
-      ui.audio = { blob, url: URL.createObjectURL(blob), size: blob.size, secs: Math.round(secs * 10) / 10, mime: blob.type };
-      paintVoice();
-      if (C._onVoice) C._onVoice(ui.audio);
-    };
-    rec.t0 = Date.now();
-    rec.state = 'recording';
-    mr.start(1000);
-    paintVoice();
-    rec.timer = setInterval(() => {
-      const s = (Date.now() - rec.t0) / 1000;
-      const t = document.getElementById('clTimer');
-      if (t) t.textContent = mmss(s) + ' / 1:00';
-      if (s >= VOICE_MAX_S) stopRec();
-    }, 250);
-  };
-  function stopRec() {
-    rec.stopAsked = true;
-    if (rec.state === 'recording' && rec.mr && rec.mr.state !== 'inactive') { try { rec.mr.stop(); } catch (e) {} }
-  }
-  C.stopRec = stopRec;
   C.dropVoice = function (again) {
+    vpStop('form');
     if (ui.audio && ui.audio.url) URL.revokeObjectURL(ui.audio.url);
-    ui.audio = null; rec.hint = again ? 'Hold the button and speak again.' : '';
+    ui.audio = null; delete players.form;
+    rec.hint.voice = again ? 'Tap to record again.' : '';
     paintVoice();
+    if (again) C.voiceTap();
   };
+
+  // ── The video on the form ───────────────────────────────────────
+  function paintVideo() {
+    const box = document.getElementById('clVideo');
+    if (!box) return;
+    const busy = rec.kind === 'voice' && rec.state !== 'idle';
+    if (rec.err.video) { box.innerHTML = `<p class="cl-warn">${esc(rec.err.video)}</p>`; return; }
+    if (rec.kind === 'video' && (rec.state === 'recording' || rec.state === 'asking')) {
+      const live = rec.state === 'recording';
+      box.innerHTML = `<div class="cl-vidwrap"><video id="clVidLive" class="cl-vid" muted playsinline autoplay></video>
+          ${live ? '<span class="cl-vidrec"><span class="cl-dot"></span><span id="clVidTimer">0:00 / 0:20</span></span>' : ''}</div>
+        <button type="button" id="clVidBtn" class="cl-rec${live ? ' live' : ''}" onclick="__collector.videoTap()"${live ? '' : ' disabled'}>
+          ${live ? '<span class="cl-dot"></span>Stop' : 'Opening the camera...'}</button>`;
+      const v = document.getElementById('clVidLive');
+      if (live && v && rec.stream) { try { v.srcObject = rec.stream; const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      return;
+    }
+    if (ui.video) {
+      box.innerHTML = `<div class="cl-vdone"><video class="cl-vid" controls playsinline preload="metadata" src="${ui.video.url}"${ui.video.thumb ? ` poster="${ui.video.thumb.url}"` : ''}></video>
+        <span>${mmss(ui.video.secs)} · ${kb(ui.video.size)}</span>
+        <div class="cl-two"><button type="button" class="cl-btn" onclick="__collector.dropVideo(true)">Re-record</button>
+        <button type="button" class="cl-btn" onclick="__collector.dropVideo(false)">Delete</button></div></div>`;
+      const v = box.querySelector('video');
+      if (v) fixDuration(v);
+      return;
+    }
+    box.innerHTML = `<button type="button" id="clVidBtn" class="cl-rec" onclick="__collector.videoTap()"${busy ? ' disabled' : ''}>
+        <span class="cl-cam"></span>Tap to record video</button>
+      <div class="cl-timer">${esc(rec.hint.video || 'Back camera. Tap once to start, tap again to stop. Up to 20 seconds.')}</div>`;
+  }
+  C.dropVideo = function (again) {
+    if (ui.video) { URL.revokeObjectURL(ui.video.url); if (ui.video.thumb) URL.revokeObjectURL(ui.video.thumb.url); }
+    ui.video = null;
+    rec.hint.video = '';
+    paintVideo();
+    if (again) C.videoTap();
+  };
+
+  // ── Voice player: stored length and peaks, driven by currentTime ─
+  const players = {};
+  C._players = players;
+  const PLAY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+  const PAUSE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+  // opts: { url } or { load: async () => ({ url }) }, plus secs and peaks when known.
+  function voicePlayer(key, opts) {
+    const p = players[key] || (players[key] = { key });
+    if (opts.url && p.url !== opts.url) { vpStop(key); p.audio = null; p.url = opts.url; }
+    if (opts.load) p.load = opts.load;
+    if (opts.secs && !p.secs) p.secs = num(opts.secs);
+    if (opts.peaks && opts.peaks.length && !p.peaks) p.peaks = opts.peaks.slice(0, 64).map(num);
+    const peaks = p.peaks || Array(PEAKS).fill(30);
+    const at = p.audio ? p.audio.currentTime : 0;
+    const frac = p.secs ? Math.min(1, at / p.secs) : 0;
+    const on = Math.round(frac * peaks.length);
+    return `<div class="vp${p.peaks ? '' : ' vp-flat'}" id="vp-${esc(key)}">
+      <button type="button" class="vp-btn" aria-label="${p.audio && !p.audio.paused ? 'Pause' : 'Play'} voice note" onclick="__collector.vpToggle('${esc(key)}')">${p.audio && !p.audio.paused ? PAUSE_ICON : PLAY_ICON}</button>
+      <div class="vp-bars" role="slider" aria-label="Position in voice note" aria-valuemin="0" aria-valuemax="${Math.round(p.secs || 0)}" aria-valuenow="${Math.round(at)}"
+        onpointerdown="__collector.vpSeek('${esc(key)}', event)">${peaks.map((h, i) => `<i class="${i < on ? 'on' : ''}" style="height:${Math.max(6, Math.min(100, h))}%"></i>`).join('')}
+        <b class="vp-line" style="left:${(frac * 100).toFixed(2)}%"></b></div>
+      <span class="vp-time">${mmss(at)} / ${p.secs ? mmss(p.secs) : '-:--'}</span></div>`;
+  }
+  C.voicePlayer = voicePlayer;
+  function vpPaint(key) {
+    const p = players[key], el = document.getElementById('vp-' + key);
+    if (!p || !el) return;
+    const bars = el.querySelectorAll('.vp-bars i');
+    if (p.peaks && el.classList.contains('vp-flat')) {
+      el.classList.remove('vp-flat');
+      bars.forEach((b, i) => { b.style.height = Math.max(6, Math.min(100, p.peaks[i] || 6)) + '%'; });
+    }
+    const at = p.audio ? p.audio.currentTime : 0;
+    const frac = p.secs ? Math.min(1, Math.max(0, at / p.secs)) : 0;
+    const on = Math.round(frac * bars.length);
+    bars.forEach((b, i) => b.classList.toggle('on', i < on));
+    const line = el.querySelector('.vp-line'); if (line) line.style.left = (frac * 100).toFixed(2) + '%';
+    const t = el.querySelector('.vp-time'); if (t) t.textContent = mmss(at) + ' / ' + (p.secs ? mmss(p.secs) : '-:--');
+    const btn = el.querySelector('.vp-btn');
+    const playing = p.audio && !p.audio.paused && !p.audio.ended;
+    if (btn && btn.dataset.playing !== String(playing)) {
+      btn.dataset.playing = String(playing);
+      btn.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+      btn.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' voice note');
+    }
+  }
+  async function vpEnsure(key) {
+    const p = players[key];
+    if (!p) return null;
+    if (p.audio) return p;
+    if (p.loading) return p.loading;
+    p.loading = (async () => {
+      let url = p.url;
+      if (!url && p.load) {
+        const t = document.querySelector('#vp-' + key + ' .vp-time'); if (t) t.textContent = 'Loading...';
+        url = (await p.load()).url; p.url = url;
+      }
+      // WebM/Ogg: play the exact WAV copy (seekable, known length). Anything else as it is.
+      let playUrl = url;
+      try {
+        const blob = await (await fetch(url)).blob();
+        if (/webm|ogg/i.test(blob.type || '') || !blob.type) {
+          const w = await decodeToWav(blob);
+          if (w) { playUrl = w.url; p.wavUrl = w.url; if (!p.secs) p.secs = w.secs; if (!p.peaks) p.peaks = w.peaks; }
+        } else if (!p.secs || !p.peaks) {
+          const r = await analyseBlob(blob);
+          if (r) { if (!p.secs && r.secs) p.secs = r.secs; if (!p.peaks && r.peaks) p.peaks = r.peaks; }
+        }
+      } catch (e) {}
+      const a = new Audio();
+      a.preload = 'auto';
+      a.src = playUrl;
+      a.addEventListener('ended', () => { vpLoopStop(p); vpPaint(key); });
+      a.addEventListener('pause', () => vpPaint(key));
+      a.addEventListener('error', () => {
+        const el = document.getElementById('vp-' + key);
+        if (el && !el.parentNode.querySelector('.vp-err')) {
+          const w = document.createElement('p');
+          w.className = 'ci-warn vp-err';
+          w.innerHTML = 'This browser cannot play this recording. <a href="' + url + '" download="voice-note">Download</a> it to play on another device.';
+          el.parentNode.insertBefore(w, el.nextSibling);
+        }
+      });
+      p.audio = a;
+      if (!p.secs) { const d = await fixDuration(a, 3000); if (d) p.secs = d; }
+      vpPaint(key);
+      return p;
+    })();
+    try { return await p.loading; } finally { p.loading = null; }
+  }
+  function vpLoop(p) {
+    vpLoopStop(p);
+    const step = () => { vpPaint(p.key); if (p.audio && !p.audio.paused && !p.audio.ended) p.raf = requestAnimationFrame(step); };
+    p.raf = requestAnimationFrame(step);
+  }
+  function vpLoopStop(p) { if (p && p.raf) cancelAnimationFrame(p.raf); if (p) p.raf = 0; }
+  function vpStop(key) { const p = players[key]; if (p && p.audio) { try { p.audio.pause(); } catch (e) {} vpLoopStop(p); } }
+  C.vpToggle = async function (key) {
+    let p;
+    try { p = await vpEnsure(key); } catch (e) {
+      const t = document.querySelector('#vp-' + key + ' .vp-time'); if (t) t.textContent = 'Could not load';
+      return;
+    }
+    if (!p) return;
+    if (!p.audio.paused && !p.audio.ended) { p.audio.pause(); vpLoopStop(p); vpPaint(key); return; }
+    Object.keys(players).forEach(k => { if (k !== key) vpStop(k); });
+    if (p.audio.ended || (p.secs && p.audio.currentTime >= p.secs - 0.05)) p.audio.currentTime = 0;
+    try { await p.audio.play(); } catch (e) {}
+    vpLoop(p);
+  };
+  C.vpSeek = async function (key, ev) {
+    const bars = ev.currentTarget || (ev.target && ev.target.closest('.vp-bars'));
+    if (!bars) return;
+    const r = bars.getBoundingClientRect();
+    const frac = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+    const p = await vpEnsure(key);
+    if (!p || !p.secs) return;
+    try { p.audio.currentTime = frac * p.secs; } catch (e) {}
+    vpPaint(key);
+  };
+  C.vpState = key => { const p = players[key]; return p ? { secs: p.secs, peaks: p.peaks, at: p.audio ? p.audio.currentTime : 0, paused: p.audio ? p.audio.paused : true } : null; };
 
   // ── Collector: save one entry ───────────────────────────────────
   C.submit = async function () {
@@ -12522,7 +12972,7 @@ document.addEventListener('change',function(e){
     if (btn) btn.disabled = true;
     try {
       setErr('');
-      if (rec.state !== 'idle') { setErr('Finish the voice note first.'); return; }
+      if (rec.state !== 'idle') { setErr(rec.kind === 'video' ? 'Stop the video first.' : 'Stop the voice note first.'); return; }
       const p = partyOf(ui.partyId);
       if (!p) { setErr('Pick a party from the list.'); return; }
       const raw = (document.getElementById('clAmt') || {}).value;
@@ -12536,7 +12986,7 @@ document.addEventListener('change',function(e){
       const entry = { v: 1, id, by: C.role.uid, byName: C.role.name, partyId: p.id, partyName: String(p.name || ''),
         amount, method: ui.method, note, collectedAt: now.toISOString(), date: localDate(now), status: 'waiting',
         photoId: null, audioId: null };
-      const item = { id, uid: C.role.uid, entry, local: 'queued', photo: null, audio: null };
+      const item = { id, uid: C.role.uid, entry, local: 'queued', photo: null, audio: null, video: null, thumb: null };
       if (ui.photo) {
         entry.photoId = id + '-ph';
         item.photo = { mime: 'image/jpeg', size: ui.photo.size, b64: await blobToB64(ui.photo.blob) };
@@ -12545,12 +12995,23 @@ document.addEventListener('change',function(e){
         entry.audioId = id + '-vo';
         entry.audioMime = ui.audio.mime;
         entry.audioSecs = ui.audio.secs;
+        if (ui.audio.peaks) entry.audioPeaks = ui.audio.peaks;
         item.audio = { mime: ui.audio.mime, size: ui.audio.size, secs: ui.audio.secs, b64: await blobToB64(ui.audio.blob) };
+      }
+      if (ui.video) {
+        entry.videoId = id + '-vd';
+        entry.videoMime = ui.video.mime;
+        entry.videoSecs = ui.video.secs;
+        item.video = { mime: ui.video.mime, size: ui.video.size, secs: ui.video.secs, b64: await blobToB64(ui.video.blob) };
+        if (ui.video.thumb) {
+          entry.thumbId = id + '-th';
+          item.thumb = { mime: 'image/jpeg', size: ui.video.thumb.size, b64: await blobToB64(ui.video.thumb.blob) };
+        }
       }
       await qPut(item);
       // A fresh form, with a fresh id, only after the entry is safely on the phone.
       ui.formId = newId(); ui.partyId = ''; ui.search = ''; ui.method = 'Cash';
-      C.dropPhoto(); if (ui.audio) C.dropVoice(false);
+      C.dropPhoto(); if (ui.audio) C.dropVoice(false); if (ui.video) C.dropVideo(false);
       ui.tab = 'mine';
       await paintAll();
       if (typeof window.showToast === 'function') window.showToast(navigator.onLine ? 'Saved. Sending now.' : 'Saved on this phone. It will send when there is internet.');
@@ -12568,9 +13029,9 @@ document.addEventListener('change',function(e){
     const cls = { 'Waiting to send': 'q', 'Waiting': 'w', 'Approved': 'a', 'Rejected': 'r' };
     return '<div class="cl-mine">' + entries.map(e => `<div class="cl-entry">
       <div class="cl-etop"><strong>${esc(e.partyName)}</strong><span class="cl-amt">${rs(e.amount)}</span></div>
-      <div class="cl-emid">${esc(e.method)} · ${esc(whenText(e.collectedAt))}${e.photoId ? ' · photo' : ''}${e.audioId ? ' · voice' : ''}</div>
+      <div class="cl-emid">${esc(e.method)} · ${esc(whenText(e.collectedAt))}${e.photoId ? ' · photo' : ''}${e.audioId ? ' · voice' : ''}${e.videoId ? ' · video' : ''}</div>
       ${e.note ? `<div class="cl-enote">${esc(e.note)}</div>` : ''}
-      <div class="cl-ebot"><span class="cl-chip ${cls[e.status] || 'w'}">${esc(e.status)}</span></div>
+      <div class="cl-ebot"><span class="cl-chip ${cls[e.status] || 'w'}">${esc(e.status)}</span>${e.progress ? ` <small class="cl-prog">${esc(e.progress)}</small>` : ''}</div>
       ${e.status === 'Rejected' && e.reason ? `<div class="cl-reason"><b>Reason:</b> ${esc(e.reason)}</div>` : ''}
       ${e.err ? `<div class="cl-warn">${esc(e.err)}</div>` : ''}
     </div>`).join('') + '</div>';
@@ -12592,13 +13053,17 @@ document.addEventListener('change',function(e){
   // Owner side
   // ════════════════════════════════════════════════════════════════
   let inboxUnsub = null, viewTimer = null, lastViewJson = '';
+  const decidedHere = {};
   C.ownerStart = function (fb, uid) {
     C.fb = fb; C.ownerUid = uid;
     try { if (inboxUnsub) inboxUnsub(); } catch (e) {}
     const s = fb.store;
     try {
       inboxUnsub = s.onSnapshot(s.collection(fb.db, 'farms', uid, 'inbox'), snap => {
-        C.inbox = snap.docs.map(d => d.data() || {}).filter(x => x && x.id);
+        // A snapshot taken before our own approve/reject landed still says "waiting":
+        // the decision made here wins until the cloud catches up.
+        C.inbox = snap.docs.map(d => d.data() || {}).filter(x => x && x.id)
+          .map(x => x.status === 'waiting' && decidedHere[x.id] ? Object.assign({}, x, decidedHere[x.id]) : x);
         C.inboxReady = true;
         paintOwnerCard();
         if (C._inboxOpen) C.openInbox(C._inboxFilter, true);
@@ -12689,7 +13154,7 @@ document.addEventListener('change',function(e){
       const watch = setInterval(() => { if (!modal || modal.style.display === 'none' || !document.getElementById('collInbox')) { C._inboxOpen = false; clearInterval(watch); } }, 500);
     }
     if (modalBody) modalBody.scrollTop = scroll;
-    list.forEach(x => { if (x.photoId) showPhotoInto('cph-' + x.id, x.photoId); });
+    list.forEach(x => { if (x.photoId) showPhotoInto('cph-' + x.id, x.photoId); if (x.thumbId) showThumbInto('in-' + x.id, x.thumbId); });
   };
   function itemHtml(x) {
     const party = (window.state.parties || []).find(p => p.id === x.partyId);
@@ -12708,7 +13173,8 @@ document.addEventListener('change',function(e){
       <div class="ci-meta">${esc(x.method)} · collected ${esc(whenText(x.collectedAt))} · by ${esc(x.byName || 'Collector')}</div>
       ${x.note ? `<div class="ci-note">${esc(x.note)}</div>` : ''}
       ${x.photoId ? `<div class="ci-photo" id="cph-${esc(x.id)}"><span class="muted-note">Loading photo...</span></div>` : ''}
-      ${x.audioId ? `<div class="ci-voice" id="cvo-${esc(x.id)}"><button type="button" class="secondary" onclick="__collector.playInto('cvo-${esc(x.id)}','${esc(x.audioId)}')">${icon('message', 16)}Play voice note</button></div>` : ''}
+      ${x.audioId ? `<div class="ci-voice">${voicePlayer('in-' + x.id, { load: () => loadMedia(x.audioId), secs: x.audioSecs, peaks: x.audioPeaks })}</div>` : ''}
+      ${x.videoId ? videoBox('in-' + x.id, x) : ''}
       ${statusLine}${dup}${gone}${acts}</div>`;
   }
 
@@ -12730,7 +13196,9 @@ document.addEventListener('change',function(e){
       id: 'col-' + it.id, date: it.date, partyId: it.partyId, amount, method: it.method === 'Bank' ? 'Bank' : 'Cash',
       paymentBucket: 'credit', notes: 'Recovered by ' + who + (it.note ? ' · ' + it.note : ''),
       recoveredBy: who, collectorInboxId: it.id, collectedAt: it.collectedAt || '',
-      photoId: it.photoId || null, audioId: it.audioId || null, audioMime: it.audioMime || ''
+      photoId: it.photoId || null, audioId: it.audioId || null, audioMime: it.audioMime || '',
+      audioSecs: num(it.audioSecs) || 0, audioPeaks: Array.isArray(it.audioPeaks) ? it.audioPeaks.slice(0, 64).map(num) : null,
+      videoId: it.videoId || null, videoMime: it.videoMime || '', videoSecs: num(it.videoSecs) || 0, thumbId: it.thumbId || null
     });
     st.buyerPayments.push(pay);
     logActivity(`Approved recovery by ${who}: ${money(amount)} from ${party.name} (${pay.method})`);
@@ -12760,6 +13228,7 @@ document.addEventListener('change',function(e){
   };
   function markDecided(it, patch) {
     Object.assign(it, patch, { decidedAt: new Date().toISOString() });
+    decidedHere[it.id] = Object.assign({}, patch, { decidedAt: it.decidedAt });
     paintOwnerCard();
     if (C._inboxOpen) C.openInbox(C._inboxFilter, true);
     if (!C.fb || !C.ownerUid) return;
@@ -12801,23 +13270,40 @@ document.addEventListener('change',function(e){
       if (now) now.innerHTML = `<span class="muted-note">Photo could not be loaded. ${esc(e.message || '')}</span>`;
     }
   }
-  C.playInto = async function (elId, mid) {
-    const el = document.getElementById(elId);
-    if (!el) return;
-    el.innerHTML = '<span class="muted-note">Loading voice note...</span>';
+  // ── Video: thumbnail first, the parts loaded and joined only on Play ─
+  const videos = {};
+  function videoBox(key, x) {
+    videos[key] = { videoId: x.videoId, thumbId: x.thumbId || null, mime: x.videoMime || '', secs: num(x.videoSecs) };
+    return `<div class="ci-video" id="cvd-${esc(key)}"><button type="button" class="ci-vplay" onclick="__collector.playVideo('${esc(key)}')">
+      <span class="ci-thumb" id="cth-${esc(key)}"></span>
+      <span class="ci-vlabel">${PLAY_ICON}Play video${x.videoSecs ? ' · ' + mmss(x.videoSecs) : ''}</span></button></div>`;
+  }
+  async function showThumbInto(key, mid) {
     try {
       const m = await loadMedia(mid);
-      el.innerHTML = `<audio controls autoplay preload="auto" src="${m.url}"></audio>
-        <a class="muted-note" href="${m.url}" download="voice-note${/mp4/.test(m.mime) ? '.m4a' : /ogg/.test(m.mime) ? '.ogg' : '.webm'}">Download</a>`;
-      const a = el.querySelector('audio');
-      a.addEventListener('error', () => {
+      const el = document.getElementById('cth-' + key);
+      if (el) el.innerHTML = `<img src="${m.url}" alt="First frame of the video">`;
+    } catch (e) { /* the Play button still works without it */ }
+  }
+  C.playVideo = async function (key) {
+    const v = videos[key], el = document.getElementById('cvd-' + key);
+    if (!v || !el) return;
+    el.innerHTML = '<span class="muted-note">Loading video...</span>';
+    try {
+      const m = await loadMedia(v.videoId);
+      const ext = /mp4/.test(m.mime) ? '.mp4' : '.webm';
+      el.innerHTML = `<video class="ci-vid" controls autoplay playsinline preload="auto" src="${m.url}"></video>
+        <a class="muted-note" href="${m.url}" download="video${ext}">Download</a>`;
+      const vid = el.querySelector('video');
+      vid.addEventListener('error', () => {
         const p = document.createElement('p');
         p.className = 'ci-warn';
-        p.textContent = 'This browser cannot play this recording (' + (m.mime || 'unknown type') + '). Open it on the laptop, or use Download.';
+        p.textContent = 'This browser cannot play this video (' + (m.mime || 'unknown type') + '). Use Download to play it on another device.';
         el.appendChild(p);
       });
+      fixDuration(vid, 3000).then(() => { const p = vid.play(); if (p && p.catch) p.catch(() => {}); });
     } catch (e) {
-      el.innerHTML = `<span class="muted-note">Voice note could not be loaded. ${esc(e.message || '')}</span>`;
+      el.innerHTML = `<span class="muted-note">Video could not be loaded. ${esc(e.message || '')}</span>`;
     }
   };
   // From a payment record or a statement: photo and voice note in one small window.
@@ -12828,14 +13314,17 @@ document.addEventListener('change',function(e){
       <div class="coll-item"><div class="ci-top"><strong>${esc(partyName(p.partyId))}</strong><span class="ci-amt">${rs(p.amount)}</span></div>
       <div class="ci-meta">${esc(p.method)} · ${esc(p.date)}${p.collectedAt ? ' · collected ' + esc(whenText(p.collectedAt)) : ''}</div>
       ${p.photoId ? '<div class="ci-photo" id="pmph"><span class="muted-note">Loading photo...</span></div>' : ''}
-      ${p.audioId ? `<div class="ci-voice" id="pmvo"><button type="button" class="secondary" onclick="__collector.playInto('pmvo','${esc(p.audioId)}')">${icon('message', 16)}Play voice note</button></div>` : ''}
+      ${p.audioId ? `<div class="ci-voice" id="pmvo">${voicePlayer('pm-' + p.id, { load: () => loadMedia(p.audioId), secs: p.audioSecs, peaks: p.audioPeaks })}</div>` : ''}
+      ${p.videoId ? videoBox('pm-' + p.id, p) : ''}
       </div></div>`);
     if (p.photoId) showPhotoInto('pmph', p.photoId);
+    if (p.thumbId) showThumbInto('pm-' + p.id, p.thumbId);
   };
   // Little buttons for any list that shows a payment.
   C.mediaBtns = function (p) {
-    if (!p || !(p.photoId || p.audioId)) return '';
-    return `<button type="button" class="coll-media" title="Photo and voice note from ${esc(p.recoveredBy || 'collector')}" onclick="event.stopPropagation();__collector.openPaymentMedia('${esc(p.id)}')">${p.photoId ? 'Photo' : ''}${p.photoId && p.audioId ? ' + ' : ''}${p.audioId ? 'Voice' : ''}</button>`;
+    if (!p || !(p.photoId || p.audioId || p.videoId)) return '';
+    const what = [p.photoId && 'Photo', p.audioId && 'Voice', p.videoId && 'Video'].filter(Boolean).join(' + ');
+    return `<button type="button" class="coll-media" title="${what} from ${esc(p.recoveredBy || 'collector')}" onclick="event.stopPropagation();__collector.openPaymentMedia('${esc(p.id)}')">${what}</button>`;
   };
   C.mediaBtnsById = function (payId) {
     if (!payId) return '';
