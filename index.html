@@ -2660,6 +2660,99 @@
          scroll range at all. */
       overflow-clip-margin: 14px;
     }
+
+    /* ── Field recovery: collector screen (Usman's phone) and the owner's inbox ── */
+    body.collector-mode .app, body.collector-mode #syncPill, body.collector-mode #syncPillPhone,
+    body.collector-mode #phoneTop, body.collector-mode #phoneBar, body.collector-mode #sheetWrap { display: none !important; }
+    .collector-app label { text-transform: none; letter-spacing: normal; color: var(--ink); font-size: 15px; }
+    .collector-app .cl-lbl { display: block; }
+    .collector-app .cl-lbl > input, .collector-app .cl-lbl > textarea, .collector-app .cl-lbl > div { margin-top: 6px; }
+    .collector-app .cl-opt { display: inline; margin-left: 4px; }
+    .collector-app label.cl-btn { font-size: 17px; color: var(--ink); }
+    body.collector-mode { background: var(--bg); }
+    .collector-app[hidden] { display: none !important; }
+    .collector-app { min-height: 100vh; max-width: 560px; margin: 0 auto; background: var(--bg); color: var(--ink); font-size: 16px; padding-bottom: 40px; }
+    .cl-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--hero); color: #fff; }
+    .cl-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .cl-who strong { font-size: 18px; }
+    .cl-who small { color: var(--hero-label); font-size: 13px; }
+    .cl-net { font-size: 12.5px; font-weight: 600; padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
+    .cl-net.ok { background: var(--good-light); color: var(--good); }
+    .cl-net.off { background: var(--gold-light); color: var(--gold); }
+    .cl-out { background: transparent; border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 8px; padding: 0 12px; min-height: 40px; font-size: 14px; }
+    .cl-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 12px 0; }
+    .cl-tabs button { min-height: 50px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-weight: 600; }
+    .cl-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .cl-tabs b { display: inline-block; min-width: 22px; padding: 1px 6px; margin-left: 4px; border-radius: 99px; background: var(--gold-light); color: var(--gold); font-size: 13px; }
+    .cl-main { padding: 12px; }
+    .cl-search input { width: 100%; box-sizing: border-box; min-height: 52px; font-size: 17px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel); }
+    .cl-search .sr, .collector-app .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cl-plist { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .cl-prow { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 60px; padding: 10px 14px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font-size: 16px; }
+    .cl-pname { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+    .cl-pbal { text-align: right; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; }
+    .cl-pbal.due { color: var(--gold); font-weight: 700; }
+    .cl-pbal small { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .cl-empty, .cl-foot { color: var(--muted); text-align: center; padding: 18px 8px; font-size: 14.5px; }
+    .cl-foot { padding: 10px 0 0; font-size: 13px; }
+    .cl-warn { background: var(--gold-light); color: var(--gold); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 8px 0; }
+    .cl-party { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+    .cl-party div { display: flex; flex-direction: column; min-width: 0; }
+    .cl-party strong { font-size: 18px; overflow-wrap: anywhere; }
+    .cl-party small { color: var(--gold); font-weight: 600; font-size: 14px; }
+    .cl-link { background: none; border: 0; color: var(--accent); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 6px; text-decoration: underline; }
+    .cl-form { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+    .cl-lbl { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px; }
+    .cl-opt { font-weight: 400; color: var(--muted); font-size: 13px; }
+    .cl-lbl input, .cl-lbl textarea { box-sizing: border-box; width: 100%; font-size: 18px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel); font-family: inherit; }
+    .cl-lbl input { min-height: 56px; font-size: 22px; font-weight: 700; }
+    .cl-seg, .cl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cl-seg button, .cl-btn { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font-size: 17px; font-weight: 600; cursor: pointer; }
+    .cl-seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .cl-photo { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-weight: 400; color: var(--muted); font-size: 13px; }
+    .cl-photo img { max-width: 100%; max-height: 260px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+    .cl-rec { width: 100%; min-height: 72px; border-radius: 14px; border: 2px solid var(--accent); background: var(--accent-light); color: var(--accent-dark); font-size: 18px; font-weight: 700; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .cl-rec.live { background: var(--bad); border-color: var(--bad); color: #fff; }
+    .cl-timer { font-weight: 400; color: var(--muted); font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; }
+    .cl-vdone { display: flex; flex-direction: column; gap: 8px; font-weight: 400; color: var(--muted); font-size: 13px; }
+    .cl-vdone audio { width: 100%; }
+    .cl-err { color: var(--bad); font-weight: 600; font-size: 15px; min-height: 0; margin: 0; }
+    .cl-err:empty { display: none; }
+    .cl-send { min-height: 60px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-size: 18px; font-weight: 700; }
+    .cl-send:disabled { opacity: .6; }
+    .cl-mine { display: flex; flex-direction: column; gap: 8px; }
+    .cl-entry { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .cl-etop { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; }
+    .cl-etop strong { overflow-wrap: anywhere; min-width: 0; }
+    .cl-amt { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .cl-emid, .cl-enote { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
+    .cl-chip { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+    .cl-chip.q { background: var(--gold-light); color: var(--gold); }
+    .cl-chip.w { background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+    .cl-chip.a { background: var(--good-light); color: var(--good); }
+    .cl-chip.r { background: var(--bad-light); color: var(--bad); }
+    .cl-reason { color: var(--bad); font-size: 14px; overflow-wrap: anywhere; }
+    .coll-card { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--muted); }
+    .coll-card.has { border-color: rgba(var(--gold-rgb), .35); background: var(--gold-soft); color: var(--gold); }
+    .coll-card .cc-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .coll-card .cc-text small { font-size: 12.5px; color: var(--muted); }
+    .coll-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .coll-tabs button { min-height: 38px; }
+    .coll-item { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .ci-top { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; }
+    .ci-top strong { overflow-wrap: anywhere; min-width: 0; }
+    .ci-amt { font-weight: 700; white-space: nowrap; color: var(--good); }
+    .ci-meta, .ci-note { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
+    .ci-img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+    .ci-voice audio { width: 100%; }
+    .ci-st { margin: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+    .ci-st.good { color: var(--good); } .ci-st.bad { color: var(--bad); }
+    .ci-warn { margin: 0; color: var(--gold); background: var(--gold-light); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; }
+    .ci-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ci-acts button { min-height: 44px; }
+    .ci-reason { display: flex; flex-direction: column; gap: 6px; width: 100%; font-weight: 600; font-size: 14px; }
+    .ci-reason textarea { width: 100%; box-sizing: border-box; }
+    .coll-media { display: inline-block; margin: 2px 0 0 6px; padding: 2px 8px; min-height: 0; font-size: 12px; font-weight: 600; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--accent-light); color: var(--accent-dark); cursor: pointer; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -2759,6 +2852,7 @@
     </div>
   </div>
 
+<div id="collectorApp" class="collector-app" hidden></div>
 <div class="app">
     <aside>
       <div class="brand">
@@ -2835,7 +2929,13 @@
       splashShown:  { store: 'session', key: 'aqpf-bismillah-shown' },
       // Which accounts this device has already reconciled with the cloud, so the
       // first-sync question is asked once per device and not on every reload.
-      syncReconciled: { store: 'local', key: 'syncReconciled' }
+      syncReconciled: { store: 'local', key: 'syncReconciled' },
+      // Field collector (Usman's phone only): the last role the server gave this
+      // account, the party list he may see, and the status of his own entries. A
+      // copy for opening with no signal; the Firestore rules are the real lock.
+      collectorRole: { store: 'local', key: 'aqpf-collector-role' },
+      collectorView: { store: 'local', key: 'aqpf-collector-view' },
+      collectorMine: { store: 'local', key: 'aqpf-collector-mine' }
     };
     function deviceStore(name) {
       const d = DEVICE_KEYS[name];
@@ -3102,6 +3202,14 @@
         const t = String(obj.type).replace(' Feed Used', '');
         if (!canUseFeed(t, obj.bags, obj.bagSize)) { alert('Not enough feed in stock.'); return false; }
       }
+      // A kharcha must say what the money was for: a blank title is how personal spending
+      // slipped into flock costs unnoticed. The tick is stored only when it is ticked, so an
+      // unticked entry is saved exactly as it always was.
+      if (obj.type === 'Daily Kharcha') {
+        obj.kharchaTitle = String(obj.kharchaTitle || '').trim();
+        if (!obj.kharchaTitle) { alert('Write what this kharcha was for (the Kharcha title). It cannot be left blank.'); return false; }
+        if (obj.personal) obj.personal = true; else delete obj.personal;
+      } else delete obj.personal;
       if (obj.type === 'Mortality') {
         const deaths = n(obj.birds);
         if (deaths > liveBirds(obj.flockId)) { alert('Mortality (' + deaths + ') cannot exceed live birds (' + liveBirds(obj.flockId) + ').'); return false; }
@@ -4457,7 +4565,7 @@ function moneyRate(v) { return `${state.settings.currency || 'Rs'} ${n(v).toLoca
       const opening = [], tx = [];
       if(bucket === 'credit' && !flockId) (state.openingBuyerBaqaya||[]).filter(b=>b.partyId===pid).forEach(b=>opening.push({id:b.id, d:b.date||'', t:'Opening Baqaya', sub:b.flockLabel||'Old balance', amt:n(b.amount), delta:n(b.amount)}));
       state.sales.filter(x=>x.partyId===pid && saleBucketOf(x)===bucket && (!flockId || x.flockId===flockId)).forEach(x=>tx.push({id:x.id, d:x.date, t:'Sale', sub:`${n(x.netKg).toLocaleString()} kg · Paid ${money(x.paid)}`, amt:n(x.total), delta:n(x.total)-n(x.paid)}));
-      if(!flockId) state.buyerPayments.filter(x=>x.partyId===pid && paymentBucketOf(x)===bucket).forEach(x=>tx.push({id:x.id, d:x.date, t:'Payment', sub:x.method||'', amt:n(x.amount), delta:-n(x.amount)}));
+      if(!flockId) state.buyerPayments.filter(x=>x.partyId===pid && paymentBucketOf(x)===bucket).forEach(x=>tx.push({id:x.id, d:x.date, t:'Payment', sub:(x.method||'')+(x.recoveredBy?' · Recovered by '+x.recoveredBy:''), amt:n(x.amount), delta:-n(x.amount), media:(x.photoId||x.audioId)?x.id:''}));
       const rows = [...opening, ...sortOldestFirst(tx, 'd')];
       let run = 0;
       rows.forEach(r=>{ run += r.delta; r.running = run; });
@@ -4743,6 +4851,16 @@ function renderFullPersonalStatement(name){
 // Daily entries that are real cash outflows (deducted from cash-in-hand / counted as flock expense).
     // Both Daily Kharcha and Medicine carry an `amount` that was actually paid out.
     function isCashDailyExpense(d) { return d.type === 'Daily Kharcha' || d.type === 'Medicine'; }
+    // A Daily Kharcha ticked "Personal, not a farm cost". The money still left the cash box,
+    // so cashInHand() and the cash history keep counting it through isCashDailyExpense().
+    // Every FLOCK figure (expense, profit, cost per kg, break-even, FCR cost, Hold or Sell,
+    // spending breakdown, reports, prints, WhatsApp) reads isFlockDailyExpense() instead,
+    // which leaves it out. A record without the tick has no `personal` field at all, so it
+    // behaves exactly as it did before the tick existed.
+    function isPersonalKharcha(d) { return !!d && d.type === 'Daily Kharcha' && d.personal === true; }
+    function isFlockDailyExpense(d) { return isCashDailyExpense(d) && !isPersonalKharcha(d); }
+    // Every kharcha ticked personal, newest first. Shown on the personal side, never in a flock.
+    function personalKharchaRows() { return sortNewestFirst((state.daily || []).filter(isPersonalKharcha)); }
     function cashInHand() {
       const personal=(state.personalLedger||[]).reduce((t,x)=>{
         const a=Number(x.amount||0);
@@ -4772,7 +4890,7 @@ function feedStock(type) {
     function flockProfit(flockId) {
       const sales = sum(state.sales.filter(s => s.flockId === flockId), 'total');
       const purchases = sum(state.purchases.filter(p => p.flockId === flockId), 'total');
-      const daily = sum(state.daily.filter(d => d.flockId === flockId && isCashDailyExpense(d)), 'amount');
+      const daily = sum(state.daily.filter(d => d.flockId === flockId && isFlockDailyExpense(d)), 'amount');
       return sales - purchases - daily;
     }
     // ── Frozen (final) profit ──────────────────────────────────
@@ -4823,7 +4941,7 @@ function feedStock(type) {
       const isAfter = r => (stamp && r.created) ? String(r.created) > stamp : (!!cd && String(r.date || '') > cd);
       const count = state.sales.filter(s => s.flockId === flockId && isAfter(s)).length
         + state.purchases.filter(p => p.flockId === flockId && isAfter(p)).length
-        + state.daily.filter(d => d.flockId === flockId && isCashDailyExpense(d) && isAfter(d)).length;
+        + state.daily.filter(d => d.flockId === flockId && isFlockDailyExpense(d) && isAfter(d)).length;
       return { frozen, live, diff: live - frozen, count };
     }
     // One-line muted note shown beside a closed flock's final profit when the two disagree.
@@ -4937,7 +5055,7 @@ function feedStock(type) {
       return flockFinalProfit(flockId) - flockSadqahPaid(flockId);
     }
     function flockExpense(flockId) {
-      return sum(state.purchases.filter(p => p.flockId === flockId), 'total') + sum(state.daily.filter(d => d.flockId === flockId && isCashDailyExpense(d)), 'amount');
+      return sum(state.purchases.filter(p => p.flockId === flockId), 'total') + sum(state.daily.filter(d => d.flockId === flockId && isFlockDailyExpense(d)), 'amount');
     }
     // ── Diesel drums (whole units only) ────────────────────────
     // The farm stores diesel in whole drums, so there is no litre-level tracking here.
@@ -5209,7 +5327,7 @@ function feedStock(type) {
       const f = activeFlock();
       const statsAnim = window.__statAnimDone ? '' : ' animate-once';
       window.__statAnimDone = true;
-      dashboardView.innerHTML = `${backupAlert()}
+      dashboardView.innerHTML = `${backupAlert()}<div id="collectorCardHost">${window.__collector ? window.__collector.cardHtml() : ''}</div>
         <div class="dash-row">
           <div class="dash-main">${heroCard(f)}</div>
           <div class="dash-side">${flockStats(f)}</div>
@@ -6010,7 +6128,7 @@ function feedStock(type) {
     // are edited through editDaily(), which carries its own field map.
     function renderDailyFields(type) {
       dailyExtra.innerHTML = {
-        'Daily Kharcha': `<div class="row"><label>Kharcha title<input name="kharchaTitle" placeholder="Labour, bijli, repair…" required></label><label>Amount<input name="amount" type="number" min="0" step="0.01" required></label></div>`,
+        'Daily Kharcha': `<div class="row"><label>Kharcha title<input name="kharchaTitle" placeholder="Labour, bijli, repair…" required></label><label>Amount<input name="amount" type="number" min="0" step="0.01" required></label></div><label class="check-row" id="df_personalWrap"><input type="checkbox" name="personal" id="df_personal"><span>Personal, not a farm cost <small>(still comes out of cash in hand, but no flock counts it)</small></span></label>`,
         'Medicine': `<div class="row"><label>Medicine name<input name="medicineName" placeholder="Medicine / treatment"></label><label>Amount paid<input name="amount" type="number" min="0" step="0.01"></label></div>`,
         'Note': `<label>Title<input name="noteTitle" placeholder="Short title"></label>`
       }[type] || '';
@@ -6033,7 +6151,7 @@ function feedStock(type) {
           const cash = isCashDailyExpense(d);
           return `<tr>
             <td class="td-date" title="${escapeHtml(d.date || '')}">${dateShort(d.date)}</td>
-            <td class="td-clamp"><strong>${escapeHtml(String(d.type || ''))}</strong>${d.entrySource === 'weekly' ? ' <span class="pill warn">Weekly</span>' : ''}<small class="td-sub">${dailyDetail(d)}</small></td>
+            <td class="td-clamp"><strong>${escapeHtml(String(d.type || ''))}</strong>${d.entrySource === 'weekly' ? ' <span class="pill warn">Weekly</span>' : ''}${isPersonalKharcha(d) ? ' <span class="pill warn" title="Not counted in any flock cost">Personal</span>' : ''}<small class="td-sub">${dailyDetail(d)}</small></td>
             <td>${escapeHtml(flockShort(d.flockId))}</td>
             <td class="num">${cash && n(d.amount) ? `<strong class="bad">${money(d.amount)}</strong>` : `<span class="td-qty">${dailyQuantity(d)}</span>`}</td>
             <td>${cash && n(d.amount) ? `<span class="chip settled">${icon('check', 13)} Paid</span>` : ''}</td>
@@ -6049,7 +6167,7 @@ function feedStock(type) {
         return `<div class="rec-card">
           <div class="rc-top"><strong>${escapeHtml(String(d.type || ''))}</strong><span class="rc-amt ${cash && n(d.amount) ? 'bad' : ''}">${cash && n(d.amount) ? money(d.amount) : dailyQuantity(d)}</span></div>
           <div class="rc-mid">${escapeHtml(d.date || '')} · ${escapeHtml(flockShort(d.flockId))}${detail ? ' · ' + detail : ''}</div>
-          <div class="rc-bot">${d.entrySource === 'weekly' ? '<span class="pill warn">Weekly</span>' : ''}${cash && n(d.amount) ? `<span class="chip settled">${icon('check', 13)} Paid</span>` : ''}<span class="rc-acts"><button class="icon secondary" title="Edit" onclick="editDaily('${d.id}')">${icon('pencil', 15)}</button><button class="icon danger" title="Delete" onclick="removeItem('daily','${d.id}')">${icon('close', 15)}</button></span></div>
+          <div class="rc-bot">${d.entrySource === 'weekly' ? '<span class="pill warn">Weekly</span>' : ''}${isPersonalKharcha(d) ? '<span class="pill warn">Personal</span>' : ''}${cash && n(d.amount) ? `<span class="chip settled">${icon('check', 13)} Paid</span>` : ''}<span class="rc-acts"><button class="icon secondary" title="Edit" onclick="editDaily('${d.id}')">${icon('pencil', 15)}</button><button class="icon danger" title="Delete" onclick="removeItem('daily','${d.id}')">${icon('close', 15)}</button></span></div>
         </div>`;
       }).join('')}</div>`;
       return strip + table + cards + showMoreBar('daily', page.length, rows.length, 'entry', 'entries');
@@ -6299,7 +6417,16 @@ function feedStock(type) {
       return e;
     }
     // Drop a batch entry of a given type (used when a delta falls to 0 — no "0 bags used" noise).
+    // The row is not destroyed: it goes to the bin already ARCHIVED (hidden by default), as
+    // "replaced when the week was edited". It deliberately carries no weeklyBatchId on the bin
+    // row, so deleting and restoring the week later never sweeps this superseded row back in.
     function removeBatchEntry(batchId, type) {
+      const gone = state.daily.filter(d => d.weeklyBatchId === batchId && d.type === type);
+      if (!gone.length) return;
+      const now = new Date().toISOString();
+      state.recycleBin = state.recycleBin || [];
+      gone.forEach(item => state.recycleBin.unshift({ list: 'daily', collection: 'daily', item: JSON.parse(JSON.stringify(item)),
+        deletedAt: now, archived: true, archivedAt: now, replacedByWeeklyEdit: batchId }));
       state.daily = state.daily.filter(d => !(d.weeklyBatchId === batchId && d.type === type));
     }
     // Write a weekly batch from per-phase WEEKLY bags (deltas) + a shared bag size. Each phase with
@@ -6466,7 +6593,6 @@ function feedStock(type) {
       entries.forEach(item => {
         state.recycleBin.unshift({ list: 'daily', collection: 'daily', item: JSON.parse(JSON.stringify(item)), deletedAt: new Date().toISOString(), weeklyBatchId: batchId });
       });
-      if (state.recycleBin.length > 5000) state.recycleBin.length = 5000;
       state.daily = state.daily.filter(d => d.weeklyBatchId !== batchId);
       logChange('Deleted weekly summary (week ending ' + (b ? b.weekEndingDate : '') + ')', 'delete', entries, null);
       save();
@@ -7271,6 +7397,7 @@ function feedStock(type) {
           <div class="panel party-list" id="partyListPane"><div id="partiesList" style="display:contents">${partyListPane()}</div></div>
           <div class="panel party-detail" id="partyDetailPane">${partyDetailPane()}</div>
         </div>
+        ${tab === 'personal' ? personalKharchaSection() : ''}
         <div class="panel" style="margin-top:16px;"><h3>Payments history</h3>${filterBar('payments')}<div class="records" id="paymentsList">${paymentRecords()}</div></div>`;
       bindFilters('payments', paymentRecords);
     }
@@ -7350,7 +7477,7 @@ function feedStock(type) {
           <button class="secondary" onclick="openPartyStatementFor('${pid}', false)">Full statement</button>
         </div>
         ${pays.length ? `<div class="pd-list"><h4>Latest payments</h4>${pays.map(x =>
-          `<div class="pd-row"><span>${escapeHtml(x.date || '')}<small>${escapeHtml(x.method || '')}${paymentBucketOf(x) === 'cash' ? ' · cash bucket' : ''}</small></span><strong class="good">${money(x.amount)}</strong></div>`).join('')}</div>`
+          `<div class="pd-row"><span>${escapeHtml(x.date || '')}<small>${escapeHtml(x.method || '')}${paymentBucketOf(x) === 'cash' ? ' · cash bucket' : ''}${x.recoveredBy ? ' · recovered by ' + escapeHtml(x.recoveredBy) : ''}</small>${window.__collector ? window.__collector.mediaBtns(x) : ''}</span><strong class="good">${money(x.amount)}</strong></div>`).join('')}</div>`
           : '<p class="muted-note" style="margin-top:12px;">No payments recorded against this party yet.</p>'}`;
     }
     function supplierDetail(sid, back) {
@@ -7590,7 +7717,7 @@ function personalLedgerForm(){
         <thead><tr><th>Date</th><th>What</th><th>Method</th><th class="num">Amount</th><th></th></tr></thead>
         <tbody>${page.map(p => `<tr>
           <td class="td-date" title="${escapeHtml(p.date || '')}">${dateShort(p.date)}</td>
-          <td class="td-clamp"><strong>${escapeHtml(p.label)}</strong>${p.notes ? `<small class="td-sub">${escapeHtml(p.notes)}</small>` : (p.sub ? `<small class="td-sub">${escapeHtml(p.sub)}</small>` : '')}</td>
+          <td class="td-clamp"><strong>${escapeHtml(p.label)}</strong>${p.coll === 'buyerPayments' && window.__collector ? window.__collector.mediaBtns(p) : ''}${p.notes ? `<small class="td-sub">${escapeHtml(p.notes)}</small>` : (p.sub ? `<small class="td-sub">${escapeHtml(p.sub)}</small>` : '')}</td>
           <td>${escapeHtml(p.method || '')}</td>
           <td class="num"><strong class="${p.cls}">${money(p.amount)}</strong></td>
           <td class="num row-acts"><button class="icon secondary" title="Edit" onclick="${p.editFn}('${p.id}')">${icon('pencil', 15)}</button><button class="icon danger" title="Delete" onclick="removeItem('${p.coll}','${p.id}')">${icon('close', 15)}</button></td>
@@ -7598,7 +7725,7 @@ function personalLedgerForm(){
       </table></div>`;
       // Same reason as the daily list: the table is hidden on a phone.
       const cards = `<div class="rec-cards">${page.map(p => `<div class="rec-card">
-        <div class="rc-top"><strong>${escapeHtml(p.label)}</strong><span class="rc-amt ${p.cls}">${money(p.amount)}</span></div>
+        <div class="rc-top"><strong>${escapeHtml(p.label)}</strong><span class="rc-amt ${p.cls}">${money(p.amount)}</span></div>${p.coll === 'buyerPayments' && window.__collector ? window.__collector.mediaBtns(p) : ''}
         <div class="rc-mid">${escapeHtml(p.date || '')}${p.method ? ' · ' + escapeHtml(p.method) : ''}${p.notes ? ' · ' + escapeHtml(p.notes) : (p.sub ? ' · ' + escapeHtml(p.sub) : '')}</div>
         <div class="rc-bot"><span class="rc-acts"><button class="icon secondary" title="Edit" onclick="${p.editFn}('${p.id}')">${icon('pencil', 15)}</button><button class="icon danger" title="Delete" onclick="removeItem('${p.coll}','${p.id}')">${icon('close', 15)}</button></span></div>
       </div>`).join('')}</div>`;
@@ -7821,7 +7948,7 @@ function partyStatementReport(){
        const isPay=r.t==='Payment';
        const amtCls=isPay?'good':'amber';
        const runCls=r.running>0.009?'amber':(r.running<-0.009?'good':'');
-       return `<tr><td>${escapeHtml(r.d||'')}</td><td>${escapeHtml(r.t)}</td><td>${escapeHtml(r.sub||'')}</td><td class="num ${amtCls}">${money(r.amt)}</td><td class="num"><strong class="${runCls}">${money(r.running)}</strong></td></tr>`;
+       return `<tr><td>${escapeHtml(r.d||'')}</td><td>${escapeHtml(r.t)}</td><td>${escapeHtml(r.sub||'')}${r.media&&window.__collector?' '+window.__collector.mediaBtnsById(r.media):''}</td><td class="num ${amtCls}">${money(r.amt)}</td><td class="num"><strong class="${runCls}">${money(r.running)}</strong></td></tr>`;
      }).join('');
      return `<div class="stmt-section-title">${title}</div>
      ${d.rows.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Detail</th><th class="num">Amount</th><th class="num">Running Baqaya</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`:'<div class="empty">No entries in this bucket.</div>'}`;
@@ -8347,7 +8474,7 @@ function flockReportData(flockId){
   const f = byId(state.flocks, flockId);
   const purchases = state.purchases.filter(p => p.flockId === flockId);
   const dailyRows = state.daily.filter(d => d.flockId === flockId);
-  const cashDaily = dailyRows.filter(isCashDailyExpense);
+  const cashDaily = dailyRows.filter(isFlockDailyExpense);
   const sales = state.sales.filter(s => s.flockId === flockId);
 
   // ── A. Production
@@ -8607,7 +8734,7 @@ function holdSellData(flockId) {
     const sellingWindow = soldShare >= 0.33;
     // Other money spent in the same window: daily kharcha and medicine, plus any
     // purchase that is neither feed nor day-old chicks.
-    const otherDaily = sum(state.daily.filter(d => d.flockId === flockId && isCashDailyExpense(d) &&
+    const otherDaily = sum(state.daily.filter(d => d.flockId === flockId && isFlockDailyExpense(d) &&
       String(d.date) > from && String(d.date) <= to), 'amount');
     const otherPurch = sum(state.purchases.filter(p => p.flockId === flockId &&
       !isFeedPurchaseType(p.type) && !isDocPurchaseType(p.type) &&
@@ -9100,7 +9227,7 @@ function flockSpendingFlockId(){
 }
 function flockSpendingData(flockId){
   const purchases = state.purchases.filter(p => p.flockId === flockId);
-  const dailyExpenses = state.daily.filter(d => d.flockId === flockId && isCashDailyExpense(d));
+  const dailyExpenses = state.daily.filter(d => d.flockId === flockId && isFlockDailyExpense(d));
   const cats = {};
   const bump = (name, purchased, paid) => {
     const r = cats[name] || (cats[name] = { name, purchased: 0, paid: 0 });
@@ -9303,7 +9430,7 @@ const REPORT_GROUPS = [
     { id:'analytics', title:'Business Analytics', sub:()=>money(analyticsData().revenue)+' revenue',
       body:()=>analyticsReport()+panelActions('printAnalytics()','whatsappReports()') },
     { id:'activityLog', title:'Activity Log', scroll:true, sub:()=>`${(state.activityLog||[]).length} entries`, body:()=>`<div id="activityList">${activityLogHtml()}</div>` },
-    { id:'recycleBin', title:'Recycle Bin', scroll:true, sub:()=>`${(state.recycleBin||[]).length} deleted`, body:()=>`<div id="recycleList">${recycleBinHtml()}</div>` },
+    { id:'recycleBin', title:'Recycle Bin', scroll:true, sub:()=>`${recycleBinCount()} deleted`, body:()=>`<div id="recycleList">${recycleBinHtml()}</div>` },
     { id:'systemHealth', title:'Storage & Health', sub:()=>'', body:()=>systemHealthHtml() }
   ]}
 ];
@@ -9467,7 +9594,7 @@ function generalExpenseRows(){
     amount: n(p.total), paid: n(p.paid), pending: p.status === 'Pending'
   }));
   // Daily Kharcha / Medicine are handed over in full the moment they are recorded.
-  state.daily.filter(d => isGeneralRecord(d) && isCashDailyExpense(d)).forEach(d => rows.push({
+  state.daily.filter(d => isGeneralRecord(d) && isFlockDailyExpense(d)).forEach(d => rows.push({
     id: d.id, date: d.date || '', kind: 'Daily', type: d.type,
     detail: [d.kharchaTitle || d.medicineName || '', d.notes || ''].filter(Boolean).join(' · '),
     amount: n(d.amount), paid: n(d.amount), pending: false
@@ -9726,6 +9853,19 @@ function whatsappBaqayaAging(){
   shareWhatsApp(msg);
 }
 
+// Kharcha ticked "Personal, not a farm cost". It left the cash box (cash in hand already
+// counts it) but belongs to no flock, so it is listed here, on the personal side. It is not
+// a receivable or payable: nobody owes it back, so it never touches the balances above it.
+function personalKharchaSection(){
+  const rows = personalKharchaRows();
+  if(!rows.length) return '';
+  const total = sum(rows, 'amount');
+  return `<div class="panel" style="margin-top:16px;"><h3>Personal spending paid from farm cash</h3>
+    <p class="muted-note" style="margin-bottom:10px;">Daily Kharcha ticked <strong>Personal, not a farm cost</strong>. It is taken out of cash in hand, but no flock cost, profit or report counts it.</p>
+    ${leadFigures([{ label: 'Total personal kharcha', value: money(total), tone: 'bad', lead: true, sub: rows.length + (rows.length === 1 ? ' entry' : ' entries') }])}
+    <div class="table-wrap"><table><tr><th>Date</th><th>For</th><th>Booked under</th><th class="num">Amount</th><th></th></tr>${rows.map(d => `<tr><td>${escapeHtml(d.date || '')}</td><td>${escapeHtml(String(d.kharchaTitle || d.notes || ''))}</td><td>${escapeHtml(flockShort(d.flockId))}</td><td class="num bad">${money(d.amount)}</td><td class="num"><button class="icon secondary" title="Edit" onclick="editDaily('${d.id}')">${icon('pencil', 15)}</button></td></tr>`).join('')}
+    <tr class="total-row"><td colspan="3"><strong>TOTAL</strong></td><td class="num bad"><strong>${money(total)}</strong></td><td></td></tr></table></div></div>`;
+}
 // Personal Accounts Summary table (Name / Type / Balance / Last Activity / Days).
 function personalAccountsSummary(){
   const rows = (personalPeopleBalances?personalPeopleBalances():[]).map(r=>{
@@ -9736,7 +9876,7 @@ function personalAccountsSummary(){
     const days = last ? Math.floor((new Date(today())-new Date(last))/86400000) : null;
     return {...r, net, type, last, days};
   }).sort((a,b)=>b.net-a.net);
-  if(!rows.length) return `<div class="empty">No personal accounts yet.<div style="margin-top:10px;"><button onclick="go('payments')">${icon('plus')} Add a personal ledger entry</button></div></div>`;
+  if(!rows.length) return `<div class="empty">No personal accounts yet.<div style="margin-top:10px;"><button onclick="go('payments')">${icon('plus')} Add a personal ledger entry</button></div></div>` + personalKharchaSection();
   const totalR = rows.reduce((t,r)=>t+Number(r.receivable||0),0);
   const totalP = rows.reduce((t,r)=>t+Number(r.payable||0),0);
   const net = totalR - totalP;
@@ -9753,7 +9893,7 @@ function personalAccountsSummary(){
       return `<tr><td><strong>${escapeHtml(r.name)}</strong></td><td>${r.type}</td><td class="num ${cls}"><strong>${balText}</strong></td><td>${r.last||'–'}</td><td class="num">${r.days!==null?r.days+'d':'–'}</td></tr>`;
     }).join('')+
     `<tr class="total-row"><td colspan="2"><strong>TOTALS</strong></td><td class="num"><strong class="good">${money(totalR)}</strong> R &nbsp;·&nbsp; <strong class="bad">${money(totalP)}</strong> P</td><td colspan="2"></td></tr>`+
-    '</table></div>';
+    '</table></div>' + personalKharchaSection();
 }
 function printPersonalAccounts(){
   const rows = (personalPeopleBalances?personalPeopleBalances():[]).map(r=>{
@@ -9772,7 +9912,14 @@ function printPersonalAccounts(){
       <tbody>${rows.length ? rows.map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>${r.type}</td><td class="num green">${r.receivable>0.009?'+ '+money(r.receivable):'–'}</td><td class="num red">${r.payable>0.009?'− '+money(r.payable):'–'}</td><td class="num ${r.net>=0?'green':'red'}"><strong>${r.net>=0?'+':'−'} ${money(Math.abs(r.net))}</strong></td><td>${escapeHtml(r.last||'–')}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">No personal accounts yet.</td></tr>'}
       <tr class="total-row"><td colspan="2">TOTALS</td><td class="num green">+ ${money(totalR)}</td><td class="num red">− ${money(totalP)}</td><td class="num ${net>=0?'green':'red'}">${net>=0?'+':'−'} ${money(Math.abs(net))}</td><td></td></tr>
       </tbody>
-    </table></div>`;
+    </table></div>` + (() => {
+      const pk = personalKharchaRows();
+      if(!pk.length) return '';
+      return `<div class="rpt-section"><h4>Personal spending paid from farm cash (not a farm cost)</h4>
+    <table><thead><tr><th>Date</th><th>For</th><th>Booked under</th><th class="num">Amount</th></tr></thead>
+      <tbody>${pk.map(d=>`<tr><td>${escapeHtml(d.date||'')}</td><td>${escapeHtml(String(d.kharchaTitle||d.notes||''))}</td><td>${escapeHtml(flockShort(d.flockId))}</td><td class="num red">${money(d.amount)}</td></tr>`).join('')}
+      <tr class="total-row"><td colspan="3">TOTAL</td><td class="num red">${money(sum(pk,'amount'))}</td></tr></tbody></table></div>`;
+    })();
   openPrintWindow('Personal Accounts', body, { outstanding: Math.abs(net), outLabel: net>=0?'Net Receivable':'Net Payable', outClass: net>=0?'green':'red', signatures: true, signLeft: 'Checked By' });
 }
 function whatsappPersonalAccounts(){
@@ -9785,6 +9932,8 @@ function whatsappPersonalAccounts(){
     msg += `\n*People:*\n`;
     rows.forEach(r=>{ const net=Number(r.receivable||0)-Number(r.payable||0); msg += `• ${r.name} · ${net>=0?money(net)+' receivable':money(-net)+' payable'}\n`; });
   }
+  const pk = personalKharchaRows();
+  if(pk.length) msg += `\n*Personal spending from farm cash (not a farm cost):* ${money(sum(pk,'amount'))} (${pk.length} ${pk.length===1?'entry':'entries'})\n`;
   shareWhatsApp(msg);
 }
 // Personal Account Statement panel: dropdown + full chronological history.
@@ -9938,13 +10087,13 @@ function leadFigures(items) {
 function settingsDanger() {
   return `<div class="panel danger-panel">
     <h3>Danger zone</h3>
-    <p class="muted-note">These two are the only actions in the app that can replace or remove real records. Both ask before they do anything.</p>
+    <p class="muted-note">Nothing here destroys a record. Both ask before they do anything.</p>
     <div class="danger-row">
-      <div><strong>Load sample data</strong><small>Replaces everything on this device with a demo farm, for trying the app out.</small></div>
+      <div><strong>Load sample data</strong><small>Loads a demo farm into an EMPTY ledger, for trying the app out. Reset first if records exist.</small></div>
       <button class="gold" onclick="addSampleGuarded()">Load sample data</button>
     </div>
     <div class="danger-row">
-      <div><strong>Reset all records</strong><small>Empties every list and starts from nothing. Export a backup first.</small></div>
+      <div><strong>Reset all records</strong><small>Moves every record to the recycle bin as one group, restorable together. Settings stay. Export a backup first.</small></div>
       <button class="danger" onclick="resetData()">Reset all records</button>
     </div>
   </div>`;
@@ -9952,11 +10101,9 @@ function settingsDanger() {
 // Sample data used to sit in the page header where a mis-tap wiped a real farm.
 // It now lives here, and asks for the word typed out before it replaces anything.
 function addSampleGuarded() {
-  const hasData = (state.sales || []).length || (state.purchases || []).length || (state.flocks || []).length;
-  if (hasData) {
-    const typed = prompt('This REPLACES all records on this device with demo data.\n\nExport a backup first if you need this data.\n\nType  REPLACE  to continue:');
-    if (String(typed || '').trim().toUpperCase() !== 'REPLACE') { showToast('Sample data cancelled'); return; }
-  } else if (!confirm('Load a demo farm into this device? There is nothing recorded yet, so nothing real will be lost.')) return;
+  // addSample() itself refuses a ledger that has records, so nothing real can be replaced.
+  if (ledgerHasRecords()) { addSample(); return; }
+  if (!confirm('Load a demo farm into this device? There is nothing recorded yet, so nothing real will be lost.')) return;
   addSample();
 }
 // Only the forms on the visible tab exist, so only those get wired.
@@ -10211,7 +10358,7 @@ function wireSettingsForms(tab) {
       else if(!confirm('Move to recycle bin?')) return;
       state.recycleBin = state.recycleBin || [];
       state.recycleBin.unshift({ list, collection:list, item:JSON.parse(JSON.stringify(item)), deletedAt:new Date().toISOString() });
-      if(state.recycleBin.length>5000) state.recycleBin.pop();
+      // No size cap: the bin used to drop its oldest row past 5000, which destroyed a record.
       state[list] = state[list].filter(x => x.id !== itemId);
       logChange('Deleted from '+list+': '+recycleRecordLabel({collection:list,item}), 'delete', item, null);
       save();
@@ -10222,13 +10369,15 @@ function wireSettingsForms(tab) {
     // to come BACK as one unit: restoring a single row rebuilt a partial week whose feed
     // stock and mortality no longer matched the summary they belong to. Everything else
     // restores exactly as before — a row with no weeklyBatchId is a group of one.
+    // A whole-ledger move (Reset all records) is tagged with a groupId and comes back the same way.
+    function recycleGroupKey(b){ return b ? (b.weeklyBatchId ? 'w:' + b.weeklyBatchId : (b.groupId ? 'g:' + b.groupId : '')) : ''; }
     function recycleGroup(index){
       const bin = (state.recycleBin||[])[index];
       if(!bin) return [];
-      const batchId = bin.weeklyBatchId;
-      if(!batchId) return [{ bin, index }];
+      const key = recycleGroupKey(bin);
+      if(!key) return [{ bin, index }];
       return (state.recycleBin||[]).map((b, i) => ({ bin: b, index: i }))
-        .filter(x => x.bin.weeklyBatchId === batchId);
+        .filter(x => recycleGroupKey(x.bin) === key);
     }
     function restoreRecycle(index, btnEl){
       const group = recycleGroup(index);
@@ -10268,33 +10417,49 @@ function wireSettingsForms(tab) {
       }
     }
 
+    // Nothing is ever destroyed. "Clearing" a bin row only marks it archived: it drops out of
+    // the normal bin view but stays in state.recycleBin, restorable from the Archived view.
+    // Same grouping rule as restore, so a weekly summary is archived as one unit.
     function clearRecycle(index){
-      // Same grouping rule as restore: purging one row of a deleted weekly summary would
-      // leave the rest restorable as a partial week, which is the bug restoreRecycle fixes.
       const group = recycleGroup(index);
       if(!group.length) return;
       const first = group[0].bin;
       const list = recycleCollection(first);
       const item = first.item || first.data || {};
-      for(const g of group){
-        const dep = permanentDeleteBlocker(recycleCollection(g.bin), g.bin.item || g.bin.data || {});
-        if(dep){ alert(dep); return; }
-      }
       if(!confirm(group.length>1
-        ? `Delete this whole weekly summary permanently (${group.length} linked entries)? This cannot be undone.`
-        : 'Delete permanently from recycle bin? This cannot be undone.')) return;
-      group.map(g => g.index).sort((a,b) => b - a).forEach(i => state.recycleBin.splice(i,1));
-      logChange('Permanently deleted from '+list + (group.length>1 ? ` (${group.length} linked entries)` : ''), 'purge', item, null);
+        ? `Move these ${group.length} linked entries to the Archived view? They stay restorable.`
+        : 'Move to the Archived view? It stays restorable.')) return;
+      const now = new Date().toISOString();
+      group.forEach(g => { g.bin.archived = true; g.bin.archivedAt = now; });
+      logChange('Archived from recycle bin: '+list + (group.length>1 ? ` (${group.length} linked entries)` : ''), 'archive', item, null);
       save();
     }
+    // Back from the Archived view into the normal bin (still deleted, not restored).
+    function unarchiveRecycle(index){
+      const group = recycleGroup(index);
+      if(!group.length) return;
+      group.forEach(g => { delete g.bin.archived; delete g.bin.archivedAt; });
+      logChange('Moved back to recycle bin from Archived: '+recycleCollection(group[0].bin), 'unarchive', null, null);
+      save();
+    }
+    function toggleRecycleArchived(){ window.__recycleArchived = !window.__recycleArchived; resetListShown('recycle'); render(); }
 
+    function recycleBinCount(){ return (state.recycleBin||[]).filter(r => !r.archived).length; }
     function recycleBinHtml(){
-      const rows=(state.recycleBin||[]);
-      if(!rows.length) return '<div class="empty">Recycle bin empty.</div>';
-      // NOTE: restoreRecycle()/clearRecycle() take the row's index in state.recycleBin, so
-      // the page is taken from the FRONT of the array — index i is the real index either way.
+      const all = state.recycleBin || [];
+      const showArch = !!window.__recycleArchived;
+      const archCount = all.filter(r => r.archived).length;
+      // restoreRecycle()/clearRecycle() take the row's REAL index in state.recycleBin, so
+      // each row carries it (x.i) rather than its position in the filtered view.
+      const rows = all.map((r, i) => ({ r, i })).filter(x => showArch ? x.r.archived : !x.r.archived);
+      const toggle = (archCount || showArch)
+        ? `<div style="margin-bottom:10px;"><button class="secondary" onclick="toggleRecycleArchived()">${showArch ? 'Back to recycle bin' : 'Show archived (' + archCount + ')'}</button></div>` : '';
+      if(!rows.length) return toggle + `<div class="empty">${showArch ? 'Nothing archived.' : 'Recycle bin empty.'}</div>`;
       const page = pageRows('recycle', rows);
-      return sumStrip(rows.length, 'deleted record', [], { plural: 'deleted records' }) + '<div class="records">'+page.map((r,i)=>`<div class="record"><div><h4>${escapeHtml(recycleRecordLabel(r))}${r.weeklyBatchId?' <span class="pill warn">Weekly summary</span>':''}</h4><p>${escapeHtml(recycleCollection(r))} · deleted ${escapeHtml(String(r.deletedAt||'').slice(0,10)||r.deletedAt||'')}${r.weeklyBatchId?' · restores with the rest of its week':''}</p></div><div style="display:flex;gap:6px;"><button class="secondary" onclick="restoreRecycle(${i}, this)">Restore</button> <button class="danger" onclick="clearRecycle(${i})">Delete</button></div></div>`).join('')+'</div>' + showMoreBar('recycle', page.length, rows.length, 'deleted record');
+      const groupNote = r => (r.weeklyBatchId ? ' · restores with the rest of its week'
+        : (r.groupId ? ' · restores with the rest of ' + escapeHtml(r.groupLabel || 'its group') : ''))
+        + (r.replacedByWeeklyEdit ? ' · replaced when its week was edited' : '');
+      return toggle + sumStrip(rows.length, showArch ? 'archived record' : 'deleted record', [], { plural: showArch ? 'archived records' : 'deleted records' }) + '<div class="records">'+page.map(({ r, i })=>`<div class="record"><div><h4>${escapeHtml(recycleRecordLabel(r))}${r.weeklyBatchId?' <span class="pill warn">Weekly summary</span>':''}${r.groupId?' <span class="pill warn">'+escapeHtml(r.groupLabel||'Group')+'</span>':''}${r.archived?' <span class="pill">Archived</span>':''}</h4><p>${escapeHtml(recycleCollection(r))} · deleted ${escapeHtml(String(r.deletedAt||'').slice(0,10)||r.deletedAt||'')}${groupNote(r)}</p></div><div style="display:flex;gap:6px;"><button class="secondary" onclick="restoreRecycle(${i}, this)">Restore</button> ${r.archived ? `<button class="secondary" onclick="unarchiveRecycle(${i})">Back to bin</button>` : `<button class="danger" onclick="clearRecycle(${i})">Archive</button>`}</div></div>`).join('')+'</div>' + showMoreBar('recycle', page.length, rows.length, showArch ? 'archived record' : 'deleted record');
     }
     function exportData() {
       state.settings.lastBackup=today();
@@ -10317,11 +10482,26 @@ function wireSettingsForms(tab) {
       deviceSet('lastImport', today());        // device-only: when THIS device last restored
       save();
     }
+    // Importing a backup replaces the records on this device. Before it does, the current
+    // records are saved as a dated JSON file, so nothing on the device is lost by an import.
+    function downloadStateCopy(prefix) {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = prefix + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 4000);
+        return true;
+      } catch (e) { return false; }
+    }
     function importData(file) {
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          applyImportedState(JSON.parse(reader.result));
+          const parsed = JSON.parse(reader.result);
+          if (ledgerHasRecords() || (state.recycleBin || []).length) downloadStateCopy('poultry-ledger-before-import-');
+          applyImportedState(parsed);
           alert('Backup import ho gaya!');
         } catch {
           alert('Could not read the backup file. Please select a valid JSON file.');
@@ -10346,19 +10526,47 @@ function wireSettingsForms(tab) {
     // place, a habitual tap on it would push a stale snapshot over good records.
     // state.settings.cloudSyncUrl is left untouched in existing data — removing
     // a stored field is a data change, and this is not one.
+    // Reset no longer destroys anything. Every record in every list moves to the recycle bin
+    // as ONE group ("Reset on <date>") that restores together, in its original order. Settings
+    // (opening cash and the rest) are kept, so restoring the group brings every figure back.
+    function moveAllRecordsToBin(label) {
+      const now = new Date().toISOString();
+      const groupId = 'reset-' + id();
+      const moved = [];
+      Object.keys(state).forEach(k => {
+        if (k === 'recycleBin' || k === 'activityLog' || !Array.isArray(state[k])) return;
+        state[k].forEach(item => moved.push({ list: k, collection: k, item: JSON.parse(JSON.stringify(item)), deletedAt: now, groupId, groupLabel: label }));
+        state[k] = [];
+      });
+      state.recycleBin = moved.concat(state.recycleBin || []);
+      return moved.length;
+    }
     function resetData() {
-      if (!confirm('All records reset kar dein?')) return;
-      state = emptyState();
+      if (!confirm('All records reset kar dein?\n\nEvery record moves to the recycle bin as one group and can be restored together. Settings stay as they are.')) return;
+      const label = 'Reset on ' + today();
+      const count = moveAllRecordsToBin(label);
+      logChange(label + ': ' + count + ' records moved to the recycle bin', 'delete', null, null);
       save();
     }
+    // Sample data used to replace (destroy) every record. It now loads only into an empty
+    // ledger, and it carries the recycle bin, the change history and, once anything has been
+    // recorded, the real settings forward, so a reset-then-sample can always be undone.
+    function ledgerHasRecords() {
+      return Object.keys(state).some(k => k !== 'recycleBin' && k !== 'activityLog' && Array.isArray(state[k]) && state[k].length);
+    }
     function addSample() {
-      if (state.flocks.length || state.parties.length || state.purchases.length) {
-        if (!confirm('Loading sample data will delete all existing data. Are you sure?')) return;
+      if (ledgerHasRecords()) {
+        alert('Sample data can only be loaded into an empty ledger.\n\nUse "Reset all records" first: your records move to the recycle bin and can be restored.');
+        return;
       }
+      const keepBin = state.recycleBin || [], keepLog = state.activityLog || [];
+      const keepSettings = keepBin.length ? state.settings : null;
       const flockId = id(), partyId = id(), supplierId = id();
       state = {
         ...emptyState(),
-        settings: { farmName: 'Al Qasim Poultry Farm', currency: 'Rs', openingCash: 500000 },
+        recycleBin: keepBin,
+        activityLog: keepLog,
+        settings: keepSettings || { farmName: 'Al Qasim Poultry Farm', currency: 'Rs', openingCash: 500000 },
         flocks: [{ id: flockId, number: 15, startDate: today(), chicks: 20000, chickCompany: 'Sample Hatchery', shed: 'Shed 1', status: 'Active', notes: '' }],
         parties: [{ id: partyId, name: 'Ali Chicken Party', phone: '0300-0000000', area: 'Market', notes: '' }],
         suppliers: [{ id: supplierId, name: 'Sample Feed Company', phone: '', notes: '' }],
@@ -10375,6 +10583,7 @@ function wireSettingsForms(tab) {
         buyerPayments: [{ id: id(), date: today(), partyId, amount: 200000, method: 'Cash', notes: 'Later recovery' }],
         supplierPayments: []
       };
+      window.state = state;          // same as applyImportedState: sync and tests read window.state
       save();
     }
     // ── Auto-estimate birds sold (net kg ÷ latest flock avg weight) ──
@@ -10484,7 +10693,9 @@ function wireSettingsForms(tab) {
       box.innerHTML =
         `<div class="pv"><span>Kharcha</span><strong class="bad">${money(amt)}</strong></div>` +
         `<div class="pv"><span>Cash in hand after</span><strong class="${cashInHand() - amt < -0.009 ? 'bad' : 'good'}">${money(cashInHand() - amt)}</strong></div>` +
-        (isGeneralFlockId(fid) ? '' : `<div class="pv"><span>${escapeHtml(flockName(fid))} expense after</span><strong class="bad">${money(flockExpense(fid) + amt)}</strong></div>`);
+        (type === 'Daily Kharcha' && form.querySelector('[name=personal]')?.checked
+          ? `<div class="pv"><span>Flock cost</span><strong>Not counted (personal)</strong></div>`
+          : (isGeneralFlockId(fid) ? '' : `<div class="pv"><span>${escapeHtml(flockName(fid))} expense after</span><strong class="bad">${money(flockExpense(fid) + amt)}</strong></div>`));
     }
     // Status drives what the form asks for. In Setup there are no birds to
     // enter, and the date being asked for is when preparation starts, not Day 1.
@@ -11206,7 +11417,7 @@ function wireSettingsForms(tab) {
         'Finisher Feed Used': `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Bags<input id="ed_bags" type="number" step="0.5" value="${d.bags||0}"></label><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Bag size kg<input id="ed_bagSize" type="number" value="${d.bagSize||50}"></label></div>`,
         'Mortality': `<label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Birds dead<input id="ed_birds" type="number" value="${d.birds||0}"></label>`,
         'Average Weight': `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Sample birds<input id="ed_sample" type="number" value="${d.sampleBirds||10}"></label><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Avg weight kg<input id="ed_avgWeight" type="number" step="0.001" value="${d.avgWeight||0}"></label></div>`,
-        'Daily Kharcha': `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Title<input id="ed_title" value="${escapeHtml(d.kharchaTitle||'')}"></label><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Amount<input id="ed_amount" type="number" step="0.01" value="${d.amount||0}"></label></div>`,
+        'Daily Kharcha': `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Title<input id="ed_title" value="${escapeHtml(d.kharchaTitle||'')}"></label><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Amount<input id="ed_amount" type="number" step="0.01" value="${d.amount||0}"></label></div><label class="check-row" style="margin:0;"><input type="checkbox" id="ed_personal" ${isPersonalKharcha(d)?'checked':''}><span>Personal, not a farm cost <small>(still comes out of cash in hand, but no flock counts it)</small></span></label>`,
         'Medicine': `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><label style="${FLD}">Medicine<input id="ed_med" value="${escapeHtml(d.medicineName||'')}"></label><label style="${FLD}">Amount<input id="ed_amount" type="number" step="0.01" value="${d.amount||0}"></label></div>`,
         // Vaccine can no longer be created from the daily form, but records saved before
         // that change stay fully editable here.
@@ -11227,6 +11438,10 @@ function wireSettingsForms(tab) {
           ${legacyHint}
           <label style="${FLD}">Notes<textarea id="ed_notes" style="min-height:60px;">${escapeHtml(d.notes||'')}</textarea></label>
         </div>`, () => {
+        // Checked before anything on the record changes, so a refused edit leaves it untouched.
+        if (d.type === 'Daily Kharcha' && !String(document.getElementById('ed_title')?.value || '').trim()) {
+          alert('Write what this kharcha was for (the Title). It cannot be left blank.'); return;
+        }
         const before = JSON.parse(JSON.stringify(d));
         d.date = editedDate('ed_date', d.date);
         d.flockId = document.getElementById('ed_flock').value;    // move to/from General (No Flock)
@@ -11241,7 +11456,13 @@ function wireSettingsForms(tab) {
         }
         if (d.type === 'Mortality') d.birds = n(document.getElementById('ed_birds')?.value);
         if (d.type === 'Average Weight') { d.sampleBirds = n(document.getElementById('ed_sample')?.value); d.avgWeight = n(document.getElementById('ed_avgWeight')?.value); }
-        if (d.type === 'Daily Kharcha') { d.kharchaTitle = document.getElementById('ed_title')?.value; d.amount = n(document.getElementById('ed_amount')?.value); }
+        if (d.type === 'Daily Kharcha') {
+          d.kharchaTitle = String(document.getElementById('ed_title')?.value || '').trim();
+          d.amount = n(document.getElementById('ed_amount')?.value);
+          // Only a ticked box writes the field; unticking removes it, so the record is
+          // back to the exact shape of a farm kharcha.
+          if (document.getElementById('ed_personal')?.checked) d.personal = true; else delete d.personal;
+        }
         if (d.type === 'Medicine') { d.medicineName = document.getElementById('ed_med')?.value; d.amount = n(document.getElementById('ed_amount')?.value); }
         if (d.type === 'Vaccine') d.vaccineName = document.getElementById('ed_vaccine')?.value;
         if (d.type === 'Note') d.noteTitle = document.getElementById('ed_noteTitle')?.value;
@@ -11724,6 +11945,904 @@ document.addEventListener('change',function(e){
   setTimeout(done, 2200); // fallback in case animationend doesn't fire
 })();
 </script>
+<script>
+// ── Field recovery: the collector (Usman) and the owner's inbox ─────────────
+// Usman records money he collected from a party on his own phone. It goes to an
+// inbox in Firestore; nothing touches the books until the owner approves it, and
+// only then does it become an ordinary buyer payment.
+//
+//     /collectors/{collectorUid}           { role:'collector', farm:<owner uid>, name }  (console only)
+//     /farms/{owner}/collectorView/current { v, at, parties:[{id,name,balance}] }      (owner writes)
+//     /farms/{owner}/inbox/{id}            the entry; the owner sets status approved/rejected
+//     /farms/{owner}/media/{id}[~pN]       one photo or voice note, base64, loaded only when opened
+//
+// The role comes from the /collectors document on the server. The copy kept on the
+// phone is only so the collector screen can open with no signal: the Firestore rules
+// are what actually stop a collector reading anything else.
+(function () {
+  'use strict';
+  const C = window.__collector = {
+    fb: null, user: null, role: null,          // collector side
+    ownerUid: null, inbox: [], inboxReady: false // owner side
+  };
+  const PART_CHARS = 700000;                    // base64 per media document (rules cap 800000)
+  const PHOTO_LONG = 800, PHOTO_TARGET = 30 * 1024, PHOTO_CAP = 60 * 1024;
+  const VOICE_MAX_S = 60, VOICE_BPS = 16000, VOICE_CAP = 2400 * 1024;
+  const OVER_MSG = 'More than the outstanding balance. Check the amount.';
+
+  // ── small helpers ───────────────────────────────────────────────
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = v => { const x = Number(v); return isFinite(x) ? x : 0; };
+  const rs = v => 'Rs ' + Math.round(num(v)).toLocaleString('en-PK');
+  const r2 = v => Math.round(num(v) * 100) / 100;
+  function newId() {
+    let r = '';
+    try { r = crypto.randomUUID().replace(/-/g, '').slice(0, 16); } catch (e) { r = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8); }
+    return 'c' + Date.now().toString(36) + r;
+  }
+  function localDate(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function whenText(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' +
+      d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+  function kb(bytes) { return (Math.round(num(bytes) / 102.4) / 10) + ' KB'; }
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise((_, rej) => setTimeout(() => { const e = new Error('timeout'); e.code = 'timeout'; rej(e); }, ms))]);
+  }
+  function blobToB64(blob) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result).split(',')[1] || '');
+      r.onerror = () => rej(r.error);
+      r.readAsDataURL(blob);
+    });
+  }
+  function b64ToBlob(b64, mime) {
+    const bin = atob(b64), out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return new Blob([out], { type: mime || 'application/octet-stream' });
+  }
+  const b64Bytes = b64 => Math.floor(String(b64 || '').length * 3 / 4);
+  function dget(name) { try { return window.deviceGet ? window.deviceGet(name) : null; } catch (e) { return null; } }
+  function dset(name, v) { try { if (window.deviceSet) window.deviceSet(name, v); } catch (e) {} }
+  function djson(name, fallback) { try { const v = JSON.parse(dget(name) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; } }
+
+  // ── Role ────────────────────────────────────────────────────────
+  // null = owner (the app as it always was). Any doubt that is not a clear
+  // "you are a collector" from the server falls back to the owner path, which
+  // for a collector account can only ever see its own empty farm.
+  C.cachedRole = function (uid) {
+    const r = djson('collectorRole', null);
+    if (!r || !r.farm || (uid && r.uid !== uid)) return null;
+    return r;
+  };
+  C.detect = async function (fb, user) {
+    const s = fb && fb.store;
+    if (!s || typeof s.getDoc !== 'function' || typeof s.doc !== 'function') return null;
+    try {
+      const snap = await withTimeout(s.getDoc(s.doc(fb.db, 'collectors', user.uid)), 8000);
+      const d = snap && snap.exists() ? (snap.data() || {}) : null;
+      if (d && d.role === 'collector' && typeof d.farm === 'string' && d.farm) {
+        const role = { uid: user.uid, farm: d.farm, name: String(d.name || 'Collector') };
+        dset('collectorRole', JSON.stringify(role));
+        return role;
+      }
+      if (dget('collectorRole')) dset('collectorRole', '');   // this account is not a collector: no collector screen on this device
+      return null;
+    } catch (e) {
+      if (e && e.code === 'permission-denied') return null;   // rules not published yet: owner path
+      return C.cachedRole(user.uid);                          // offline: last answer the server gave
+    }
+  };
+
+  // ── Collector: local queue (IndexedDB) ──────────────────────────
+  // Each entry is written here first, under the id made on the phone. Writing
+  // the same id twice replaces it, so a double tap or a retry is one entry.
+  let idbP = null;
+  function idb() {
+    if (idbP) return idbP;
+    idbP = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('no indexedDB')); return; }
+      const rq = indexedDB.open('aqpf-collector', 1);
+      rq.onupgradeneeded = () => { rq.result.createObjectStore('queue', { keyPath: 'id' }); };
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => rej(rq.error);
+    });
+    return idbP;
+  }
+  async function qAll() {
+    const db = await idb();
+    return new Promise((res, rej) => {
+      const rq = db.transaction('queue').objectStore('queue').getAll();
+      rq.onsuccess = () => res((rq.result || []).filter(x => x.uid === (C.role && C.role.uid)));
+      rq.onerror = () => rej(rq.error);
+    });
+  }
+  async function qPut(item) {
+    const db = await idb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('queue', 'readwrite');
+      tx.objectStore('queue').put(item);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  C._qAll = qAll;
+  C._qPut = (item) => qPut(item);
+
+  // ── Collector: sending ──────────────────────────────────────────
+  const inFlight = new Set();
+  function mediaDocs(mid, kind, m, inboxId, by) {
+    const b64 = m.b64, n = Math.max(1, Math.ceil(b64.length / PART_CHARS)), out = [];
+    for (let i = 0; i < n; i++) {
+      const data = b64.slice(i * PART_CHARS, (i + 1) * PART_CHARS);
+      out.push([i === 0 ? mid : mid + '~p' + i,
+        i === 0 ? { id: mid, by, inboxId, kind, mime: m.mime, size: m.size, parts: n, data }
+                : { id: mid, by, inboxId, kind, part: i, data }]);
+    }
+    return out;
+  }
+  C._mediaDocs = (...a) => mediaDocs(...a);
+  async function sendOne(item) {
+    const fb = C.fb, s = fb.store, farm = C.role.farm, by = C.role.uid;
+    const batch = s.writeBatch(fb.db);
+    const e = item.entry;
+    if (item.photo && item.photo.b64) mediaDocs(e.photoId, 'photo', item.photo, e.id, by).forEach(([id, d]) => batch.set(s.doc(fb.db, 'farms', farm, 'media', id), d));
+    if (item.audio && item.audio.b64) mediaDocs(e.audioId, 'audio', item.audio, e.id, by).forEach(([id, d]) => batch.set(s.doc(fb.db, 'farms', farm, 'media', id), d));
+    batch.set(s.doc(fb.db, 'farms', farm, 'inbox', e.id), Object.assign({}, e, { sentAt: new Date().toISOString() }));
+    await batch.commit();
+  }
+  async function alreadyThere(id) {
+    try {
+      const s = C.fb.store;
+      const snap = await withTimeout(s.getDoc(s.doc(C.fb.db, 'farms', C.role.farm, 'inbox', id)), 8000);
+      return !!(snap && snap.exists() && (snap.data() || {}).by === C.role.uid);
+    } catch (e) { return false; }
+  }
+  async function markSent(item) {
+    item.local = 'sent';
+    item.err = '';
+    // The photo and voice note now live in the cloud. Only the words stay here.
+    if (item.photo) item.photo = { mime: item.photo.mime, size: item.photo.size };
+    if (item.audio) item.audio = { mime: item.audio.mime, size: item.audio.size, secs: item.audio.secs };
+    await qPut(item);
+  }
+  C.pump = async function () {
+    if (!C.fb || !C.role || !navigator.onLine) { paintNet(); return; }
+    let items = [];
+    try { items = await qAll(); } catch (e) { return; }
+    for (const item of items) {
+      if (item.local !== 'queued' || inFlight.has(item.id)) continue;
+      inFlight.add(item.id);
+      paintNet();
+      sendOne(item).then(() => markSent(item), async err => {
+        if (err && err.code === 'permission-denied' && await alreadyThere(item.id)) return markSent(item);
+        item.err = (err && err.code === 'permission-denied')
+          ? 'Not accepted by the cloud. Ask Chaudhary to finish the collector setup.'
+          : '';
+        await qPut(item);
+      }).catch(() => {}).finally(() => {
+        inFlight.delete(item.id);
+        refreshMine().then(paintAll);
+      });
+    }
+    paintAll();
+  };
+
+  // ── Collector: what he can see ──────────────────────────────────
+  C.view = null;    // { at, parties }
+  C.mine = [];      // his entries as the server has them
+  async function refreshView() {
+    if (!C.fb || !C.role || !navigator.onLine) return;
+    try {
+      const s = C.fb.store;
+      const snap = await withTimeout(s.getDoc(s.doc(C.fb.db, 'farms', C.role.farm, 'collectorView', 'current')), 10000);
+      if (snap && snap.exists()) {
+        const d = snap.data() || {};
+        C.view = { at: d.at || '', parties: Array.isArray(d.parties) ? d.parties : [] };
+        dset('collectorView', JSON.stringify(C.view));
+        C.viewErr = '';
+      } else C.viewErr = 'Chaudhary\'s app has not published the party list yet.';
+    } catch (e) {
+      C.viewErr = e && e.code === 'permission-denied' ? 'Not allowed to read the party list. Ask Chaudhary to finish the collector setup.' : '';
+    }
+  }
+  async function refreshMine() {
+    if (!C.fb || !C.role || !navigator.onLine) return;
+    try {
+      const s = C.fb.store;
+      const q = s.query(s.collection(C.fb.db, 'farms', C.role.farm, 'inbox'), s.where('by', '==', C.role.uid));
+      const snap = await withTimeout(s.getDocs(q), 10000);
+      C.mine = snap.docs.map(d => d.data() || {});
+      dset('collectorMine', JSON.stringify(C.mine.map(x => ({ id: x.id, status: x.status, reason: x.reason || '', decidedAt: x.decidedAt || '' }))));
+    } catch (e) { /* keep the last list */ }
+  }
+  // His entries, newest first: the phone's queue joined to what the server says.
+  async function myEntries() {
+    let local = [];
+    try { local = await qAll(); } catch (e) {}
+    const srv = {};
+    C.mine.forEach(x => { srv[x.id] = x; });
+    djson('collectorMine', []).forEach(x => { if (!srv[x.id]) srv[x.id] = x; });
+    const out = local.map(it => {
+      const s = srv[it.id];
+      let status = it.local === 'queued' ? 'Waiting to send' : 'Waiting';
+      if (s && s.status === 'approved') status = 'Approved';
+      if (s && s.status === 'rejected') status = 'Rejected';
+      return Object.assign({}, it.entry, { status, reason: s && s.reason || '', err: it.err || '' });
+    });
+    C.mine.forEach(x => { if (!local.some(l => l.id === x.id)) out.push(Object.assign({}, x, { status: x.status === 'approved' ? 'Approved' : x.status === 'rejected' ? 'Rejected' : 'Waiting' })); });
+    return out.sort((a, b) => String(b.collectedAt).localeCompare(String(a.collectedAt)));
+  }
+  // What a party still owes as far as this phone knows: the published balance,
+  // less his own entries that have not been approved yet.
+  function partyAvailable(pid, entries) {
+    const p = (C.view && C.view.parties || []).find(x => x.id === pid);
+    const pending = entries.filter(e => e.partyId === pid && (e.status === 'Waiting' || e.status === 'Waiting to send'))
+      .reduce((t, e) => t + num(e.amount), 0);
+    return { balance: p ? num(p.balance) : 0, pending, available: r2((p ? num(p.balance) : 0) - pending) };
+  }
+  C._available = partyAvailable;
+
+  // ── Collector: screen ───────────────────────────────────────────
+  const ui = { tab: 'new', search: '', partyId: '', method: 'Cash', formId: '', photo: null, audio: null, busy: false, msg: '' };
+  C.start = function (fb, user, role) {
+    C.fb = fb || C.fb;
+    C.user = user || C.user;
+    C.role = role;
+    document.body.classList.add('collector-mode');
+    const app = document.getElementById('collectorApp');
+    if (app) app.hidden = false;
+    const g = document.getElementById('gateOverlay');
+    if (g) g.style.display = 'none';
+    if (!C.view) C.view = djson('collectorView', null);
+    if (!ui.formId) ui.formId = newId();
+    paintAll();
+    if (!C._wired) {
+      C._wired = true;
+      window.addEventListener('online', () => { refreshAll(); });
+      window.addEventListener('offline', paintNet);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAll(); });
+      setInterval(() => { if (navigator.onLine) C.pump(); }, 20000);
+    }
+    refreshAll();
+  };
+  async function refreshAll() {
+    await Promise.all([refreshView(), refreshMine()]);
+    paintAll();
+    C.pump();
+  }
+  C.refresh = refreshAll;
+
+  function root() { return document.getElementById('collectorApp'); }
+  async function paintAll() {
+    const el = root();
+    if (!el || !C.role) return;
+    const entries = await myEntries();
+    C._entries = entries;
+    if (!el.dataset.built) {
+      el.dataset.built = '1';
+      el.hidden = false;
+      el.innerHTML = `
+        <header class="cl-head">
+          <div class="cl-who"><strong>Recoveries</strong><small>${esc(C.role.name)}</small></div>
+          <span class="cl-net" id="clNet"></span>
+          <button type="button" class="cl-out" onclick="__collector.signOut()">Sign out</button>
+        </header>
+        <nav class="cl-tabs" role="tablist">
+          <button type="button" id="clTabNew" onclick="__collector.tab('new')">New entry</button>
+          <button type="button" id="clTabMine" onclick="__collector.tab('mine')">My entries</button>
+        </nav>
+        <main class="cl-main" id="clMain"></main>`;
+    }
+    document.getElementById('clTabNew').className = ui.tab === 'new' ? 'on' : '';
+    document.getElementById('clTabMine').className = ui.tab === 'mine' ? 'on' : '';
+    const waitingSend = entries.filter(e => e.status === 'Waiting to send').length;
+    document.getElementById('clTabMine').innerHTML = 'My entries' + (waitingSend ? ` <b>${waitingSend}</b>` : '');
+    paintNet(waitingSend);
+    const main = document.getElementById('clMain');
+    if (ui.tab === 'mine') main.innerHTML = mineHtml(entries);
+    else if (!ui.partyId) { if (main.dataset.party === '' && document.getElementById('clSearch') && main.dataset.view === (C.view ? (C.view.at || '1') : '')) C.search(ui.search); else paintPartyList(main, entries); }
+    else if (!main.querySelector('#clForm') || main.dataset.party !== ui.partyId) paintForm(main, entries);
+    else paintFormHead(entries);
+  }
+  function paintNet(waiting) {
+    const el = document.getElementById('clNet');
+    if (!el) return;
+    const w = typeof waiting === 'number' ? waiting : (C._entries || []).filter(e => e.status === 'Waiting to send').length;
+    const on = navigator.onLine && !!C.fb;
+    el.className = 'cl-net ' + (on ? 'ok' : 'off');
+    el.textContent = (on ? 'Online' : 'Offline') + (w ? ' · ' + w + ' to send' : '');
+  }
+  C.tab = function (t) { ui.tab = t; paintAll(); };
+
+  function paintPartyList(main, entries) {
+    main.dataset.party = '';
+    main.dataset.view = C.view ? (C.view.at || '1') : '';
+    const parties = (C.view && C.view.parties || []).slice()
+      .sort((a, b) => num(b.balance) - num(a.balance) || String(a.name).localeCompare(String(b.name)));
+    const q = ui.search.trim().toLowerCase();
+    const shown = q ? parties.filter(p => String(p.name).toLowerCase().includes(q)) : parties;
+    const note = !C.view
+      ? `<p class="cl-empty">${esc(C.viewErr || 'The party list has not reached this phone yet. Connect to the internet once.')}</p>`
+      : (C.viewErr ? `<p class="cl-warn">${esc(C.viewErr)}</p>` : '');
+    const typing = document.activeElement && document.activeElement.id === 'clSearch';
+    main.innerHTML = `
+      <label class="cl-search"><span class="sr">Search parties</span>
+        <input id="clSearch" type="search" placeholder="Search party" autocomplete="off" value="${esc(ui.search)}" oninput="__collector.search(this.value)">
+      </label>
+      ${note}
+      <div class="cl-plist" id="clPlist">${partyRows(shown, entries)}</div>
+      ${C.view && C.view.at ? `<p class="cl-foot" id="clFoot">Balances as of ${esc(whenText(C.view.at))}</p>` : ''}`;
+    if (typing) { const s = document.getElementById('clSearch'); if (s) { s.focus(); try { s.setSelectionRange(s.value.length, s.value.length); } catch (e) {} } }
+  }
+  function partyRows(list, entries) {
+    if (!list.length) return C.view ? '<p class="cl-empty">No party matches.</p>' : '';
+    return list.map(p => {
+      const a = partyAvailable(p.id, entries);
+      return `<button type="button" class="cl-prow" onclick="__collector.pick('${esc(p.id)}')">
+        <span class="cl-pname">${esc(p.name)}</span>
+        <span class="cl-pbal ${a.available > 0.009 ? 'due' : ''}">${rs(a.available)}${a.pending ? `<small>${rs(a.pending)} waiting</small>` : ''}</span>
+      </button>`;
+    }).join('');
+  }
+  C.search = function (v) {
+    ui.search = v || '';
+    const q = ui.search.trim().toLowerCase();
+    const parties = (C.view && C.view.parties || []).slice().sort((a, b) => num(b.balance) - num(a.balance));
+    const el = document.getElementById('clPlist');
+    if (el) el.innerHTML = partyRows(q ? parties.filter(p => String(p.name).toLowerCase().includes(q)) : parties, C._entries || []);
+  };
+  C.pick = function (pid) { ui.partyId = pid; ui.msg = ''; ui.tab = 'new'; paintAll(); };
+  C.unpick = function () { ui.partyId = ''; paintAll(); };
+
+  function partyOf(pid) { return (C.view && C.view.parties || []).find(x => x.id === pid) || null; }
+  function paintFormHead(entries) {
+    const head = document.getElementById('clFormHead');
+    const p = partyOf(ui.partyId);
+    if (!head || !p) return;
+    const a = partyAvailable(p.id, entries);
+    head.innerHTML = `<div><strong>${esc(p.name)}</strong><small>Outstanding ${rs(a.available)}${a.pending ? ' (after ' + rs(a.pending) + ' waiting)' : ''}</small></div>
+      <button type="button" class="cl-link" onclick="__collector.unpick()">Change</button>`;
+  }
+  function paintForm(main, entries) {
+    main.dataset.party = ui.partyId;
+    main.innerHTML = `
+      <div class="cl-party" id="clFormHead"></div>
+      <form id="clForm" class="cl-form" onsubmit="event.preventDefault();__collector.submit()" novalidate>
+        <label class="cl-lbl">Amount (Rs)
+          <input id="clAmt" type="number" inputmode="decimal" min="1" step="1" placeholder="0" autocomplete="off">
+        </label>
+        <div class="cl-lbl" role="group" aria-label="Cash or bank">Received as
+          <div class="cl-seg">
+            <button type="button" id="clCash" onclick="__collector.method('Cash')">Cash</button>
+            <button type="button" id="clBank" onclick="__collector.method('Bank')">Bank</button>
+          </div>
+        </div>
+        <label class="cl-lbl">Note <span class="cl-opt">optional</span>
+          <textarea id="clNote" rows="2" maxlength="1000" placeholder="e.g. cheque number, who handed it over"></textarea>
+        </label>
+        <div class="cl-lbl">Photo <span class="cl-opt">optional</span>
+          <div class="cl-two">
+            <label class="cl-btn">Camera<input type="file" accept="image/*" capture="environment" hidden onchange="__collector.photo(this)"></label>
+            <label class="cl-btn">Gallery<input type="file" accept="image/*" hidden onchange="__collector.photo(this)"></label>
+          </div>
+          <div id="clPhotoOut"></div>
+        </div>
+        <div class="cl-lbl">Voice note <span class="cl-opt">optional, up to 1 minute</span>
+          <div id="clVoice"></div>
+        </div>
+        <p class="cl-err" id="clErr" role="alert"></p>
+        <button type="submit" class="cl-send" id="clSend">Send for approval</button>
+      </form>`;
+    paintFormHead(entries);
+    paintMethod(); paintPhoto(); paintVoice();
+  }
+  function paintMethod() {
+    const c = document.getElementById('clCash'), b = document.getElementById('clBank');
+    if (c) c.className = ui.method === 'Cash' ? 'on' : '';
+    if (b) b.className = ui.method === 'Bank' ? 'on' : '';
+  }
+  C.method = function (m) { ui.method = m === 'Bank' ? 'Bank' : 'Cash'; paintMethod(); };
+  function setErr(m) { const e = document.getElementById('clErr'); if (e) e.textContent = m || ''; }
+
+  // ── Photo: about 800px on the long side, JPEG, aim 30 KB, never over 60 KB ──
+  async function decodeImage(file) {
+    if (window.createImageBitmap) {
+      try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) {}
+      try { return await createImageBitmap(file); } catch (e) {}
+    }
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { res(img); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read that picture.')); };
+      img.src = url;
+    });
+  }
+  const toJpeg = (canvas, q) => new Promise(res => canvas.toBlob(b => res(b), 'image/jpeg', q));
+  async function compressPhoto(file) {
+    const img = await decodeImage(file);
+    const w0 = img.width || img.naturalWidth, h0 = img.height || img.naturalHeight;
+    if (!w0 || !h0) throw new Error('Could not read that picture.');
+    let scale = Math.min(1, PHOTO_LONG / Math.max(w0, h0));
+    let best = null;
+    for (let round = 0; round < 8; round++) {
+      const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d');
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+      cx.drawImage(img, 0, 0, w, h);
+      for (const q of [0.72, 0.6, 0.5, 0.42, 0.35]) {
+        const b = await toJpeg(cv, q);
+        if (!b) continue;
+        best = { blob: b, w, h };
+        if (b.size <= PHOTO_TARGET) return best;
+      }
+      if (best && best.blob.size <= PHOTO_CAP) return best;
+      scale *= 0.8;
+    }
+    if (best && best.blob.size <= PHOTO_CAP) return best;
+    throw new Error('That picture could not be made small enough. Try another.');
+  }
+  C.compressPhoto = compressPhoto;
+  C.photo = async function (input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    setErr('');
+    const out = document.getElementById('clPhotoOut');
+    if (out) out.innerHTML = '<p class="cl-hint">Making the photo smaller...</p>';
+    try {
+      const r = await compressPhoto(file);
+      if (ui.photo && ui.photo.url) URL.revokeObjectURL(ui.photo.url);
+      ui.photo = { blob: r.blob, url: URL.createObjectURL(r.blob), size: r.blob.size, w: r.w, h: r.h };
+    } catch (e) { setErr(e.message || 'Could not use that picture.'); }
+    paintPhoto();
+  };
+  function paintPhoto() {
+    const out = document.getElementById('clPhotoOut');
+    if (!out) return;
+    out.innerHTML = ui.photo
+      ? `<div class="cl-photo"><img src="${ui.photo.url}" alt="Photo to send"><span>${kb(ui.photo.size)}</span>
+         <button type="button" class="cl-link" onclick="__collector.dropPhoto()">Remove photo</button></div>`
+      : '';
+  }
+  C.dropPhoto = function () { if (ui.photo && ui.photo.url) URL.revokeObjectURL(ui.photo.url); ui.photo = null; paintPhoto(); };
+
+  // ── Voice: hold to record, 60 s at most, speech quality ─────────
+  const rec = { state: 'idle', mr: null, stream: null, chunks: [], t0: 0, timer: null, stopAsked: false, err: '' };
+  const VOICE_TYPES = ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'];
+  function pickVoiceType() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    return VOICE_TYPES.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+  }
+  C.pickVoiceType = pickVoiceType;
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  function paintVoice() {
+    const box = document.getElementById('clVoice');
+    if (!box) return;
+    if (rec.err) {
+      box.innerHTML = `<p class="cl-warn">${esc(rec.err)}</p>`;
+      return;
+    }
+    if (ui.audio && rec.state === 'idle') {
+      box.innerHTML = `<div class="cl-vdone"><audio controls preload="metadata" src="${ui.audio.url}"></audio>
+        <span>${mmss(ui.audio.secs)} · ${kb(ui.audio.size)}</span>
+        <div class="cl-two"><button type="button" class="cl-btn" onclick="__collector.dropVoice(true)">Re-record</button>
+        <button type="button" class="cl-btn" onclick="__collector.dropVoice(false)">Remove</button></div></div>`;
+      return;
+    }
+    const live = rec.state === 'recording';
+    box.innerHTML = `<button type="button" id="clRec" class="cl-rec${live ? ' live' : ''}" aria-label="Hold to record a voice note">
+        ${live ? 'Recording... let go to stop' : 'Hold to record'}</button>
+      <div class="cl-timer" id="clTimer">${live ? mmss((Date.now() - rec.t0) / 1000) + ' / 1:00' : (rec.hint || 'Hold the button and speak. Let go to stop.')}</div>`;
+    const b = document.getElementById('clRec');
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (e) {} startRec(); });
+    ['pointerup', 'pointercancel'].forEach(t => b.addEventListener(t, () => stopRec()));
+    b.addEventListener('contextmenu', ev => ev.preventDefault());
+    b.addEventListener('keydown', ev => { if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) { ev.preventDefault(); startRec(); } });
+    b.addEventListener('keyup', ev => { if (ev.key === ' ' || ev.key === 'Enter') stopRec(); });
+  }
+  const MIC_MSG = 'This phone did not allow the microphone, so there is no voice note. You can still send the entry without one.';
+  async function startRec() {
+    if (rec.state !== 'idle') return;
+    rec.stopAsked = false; rec.hint = '';
+    const type = pickVoiceType();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      rec.err = 'This phone cannot record a voice note here. You can still send the entry without one.'; paintVoice(); return;
+    }
+    rec.state = 'asking';
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      rec.state = 'idle'; rec.err = MIC_MSG; paintVoice(); return;
+    }
+    // Let go while the phone was still asking for permission: nothing to keep.
+    if (rec.stopAsked) {
+      stream.getTracks().forEach(t => t.stop());
+      rec.state = 'idle'; rec.hint = 'Microphone ready. Now hold the button and speak.'; paintVoice(); return;
+    }
+    C.recordFrom(stream, type);
+  }
+  // Split out so a test can feed it a synthetic stream.
+  C.recordFrom = function (stream, type) {
+    let mr;
+    try { mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: VOICE_BPS }, type ? { mimeType: type } : {})); }
+    catch (e) { try { mr = new MediaRecorder(stream); } catch (e2) { stream.getTracks().forEach(t => t.stop()); rec.state = 'idle'; rec.err = MIC_MSG; paintVoice(); return; } }
+    rec.mr = mr; rec.stream = stream; rec.chunks = [];
+    mr.ondataavailable = ev => { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
+    mr.onstop = () => {
+      const secs = Math.min(VOICE_MAX_S, (Date.now() - rec.t0) / 1000);
+      try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      clearInterval(rec.timer);
+      rec.state = 'idle';
+      const blob = new Blob(rec.chunks, { type: (mr.mimeType || type || 'audio/webm').split(';')[0] === 'audio/mp4' ? 'audio/mp4' : (mr.mimeType || type || 'audio/webm') });
+      rec.chunks = [];
+      if (secs < 0.8 || blob.size < 500) { rec.hint = 'Too short. Hold the button while you speak.'; paintVoice(); return; }
+      if (blob.size > VOICE_CAP) { rec.hint = 'That recording is too large to send. Record a shorter one.'; paintVoice(); return; }
+      ui.audio = { blob, url: URL.createObjectURL(blob), size: blob.size, secs: Math.round(secs * 10) / 10, mime: blob.type };
+      paintVoice();
+      if (C._onVoice) C._onVoice(ui.audio);
+    };
+    rec.t0 = Date.now();
+    rec.state = 'recording';
+    mr.start(1000);
+    paintVoice();
+    rec.timer = setInterval(() => {
+      const s = (Date.now() - rec.t0) / 1000;
+      const t = document.getElementById('clTimer');
+      if (t) t.textContent = mmss(s) + ' / 1:00';
+      if (s >= VOICE_MAX_S) stopRec();
+    }, 250);
+  };
+  function stopRec() {
+    rec.stopAsked = true;
+    if (rec.state === 'recording' && rec.mr && rec.mr.state !== 'inactive') { try { rec.mr.stop(); } catch (e) {} }
+  }
+  C.stopRec = stopRec;
+  C.dropVoice = function (again) {
+    if (ui.audio && ui.audio.url) URL.revokeObjectURL(ui.audio.url);
+    ui.audio = null; rec.hint = again ? 'Hold the button and speak again.' : '';
+    paintVoice();
+  };
+
+  // ── Collector: save one entry ───────────────────────────────────
+  C.submit = async function () {
+    if (ui.busy) return;                       // a double tap lands here and stops
+    ui.busy = true;
+    const btn = document.getElementById('clSend');
+    if (btn) btn.disabled = true;
+    try {
+      setErr('');
+      if (rec.state !== 'idle') { setErr('Finish the voice note first.'); return; }
+      const p = partyOf(ui.partyId);
+      if (!p) { setErr('Pick a party from the list.'); return; }
+      const raw = (document.getElementById('clAmt') || {}).value;
+      const amount = r2(raw);
+      if (!(amount > 0)) { setErr('Enter the amount you collected.'); return; }
+      const a = partyAvailable(p.id, C._entries || []);
+      if (amount > a.available + 0.009) { setErr(OVER_MSG); return; }
+      const note = String((document.getElementById('clNote') || {}).value || '').trim().slice(0, 1000);
+      const id = ui.formId;
+      const now = new Date();
+      const entry = { v: 1, id, by: C.role.uid, byName: C.role.name, partyId: p.id, partyName: String(p.name || ''),
+        amount, method: ui.method, note, collectedAt: now.toISOString(), date: localDate(now), status: 'waiting',
+        photoId: null, audioId: null };
+      const item = { id, uid: C.role.uid, entry, local: 'queued', photo: null, audio: null };
+      if (ui.photo) {
+        entry.photoId = id + '-ph';
+        item.photo = { mime: 'image/jpeg', size: ui.photo.size, b64: await blobToB64(ui.photo.blob) };
+      }
+      if (ui.audio) {
+        entry.audioId = id + '-vo';
+        entry.audioMime = ui.audio.mime;
+        entry.audioSecs = ui.audio.secs;
+        item.audio = { mime: ui.audio.mime, size: ui.audio.size, secs: ui.audio.secs, b64: await blobToB64(ui.audio.blob) };
+      }
+      await qPut(item);
+      // A fresh form, with a fresh id, only after the entry is safely on the phone.
+      ui.formId = newId(); ui.partyId = ''; ui.search = ''; ui.method = 'Cash';
+      C.dropPhoto(); if (ui.audio) C.dropVoice(false);
+      ui.tab = 'mine';
+      await paintAll();
+      if (typeof window.showToast === 'function') window.showToast(navigator.onLine ? 'Saved. Sending now.' : 'Saved on this phone. It will send when there is internet.');
+      C.pump();
+    } catch (e) {
+      setErr('Could not save on this phone: ' + (e && e.message || e));
+    } finally {
+      ui.busy = false;
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  function mineHtml(entries) {
+    if (!entries.length) return '<p class="cl-empty">Nothing recorded yet.</p>';
+    const cls = { 'Waiting to send': 'q', 'Waiting': 'w', 'Approved': 'a', 'Rejected': 'r' };
+    return '<div class="cl-mine">' + entries.map(e => `<div class="cl-entry">
+      <div class="cl-etop"><strong>${esc(e.partyName)}</strong><span class="cl-amt">${rs(e.amount)}</span></div>
+      <div class="cl-emid">${esc(e.method)} · ${esc(whenText(e.collectedAt))}${e.photoId ? ' · photo' : ''}${e.audioId ? ' · voice' : ''}</div>
+      ${e.note ? `<div class="cl-enote">${esc(e.note)}</div>` : ''}
+      <div class="cl-ebot"><span class="cl-chip ${cls[e.status] || 'w'}">${esc(e.status)}</span></div>
+      ${e.status === 'Rejected' && e.reason ? `<div class="cl-reason"><b>Reason:</b> ${esc(e.reason)}</div>` : ''}
+      ${e.err ? `<div class="cl-warn">${esc(e.err)}</div>` : ''}
+    </div>`).join('') + '</div>';
+  }
+
+  C.signOut = async function () {
+    let left = 0;
+    try { left = (await qAll()).filter(x => x.local === 'queued').length; } catch (e) {}
+    const msg = left
+      ? left + ' entr' + (left === 1 ? 'y has' : 'ies have') + ' not been sent yet. They stay on this phone and send after you sign in again.\n\nSign out?'
+      : 'Sign out?';
+    if (!window.confirm(msg)) return;
+    dset('collectorRole', '');
+    try { if (C.fb) await C.fb.auth.signOut(C.fb.authInst); } catch (e) {}
+    location.reload();
+  };
+
+  // ════════════════════════════════════════════════════════════════
+  // Owner side
+  // ════════════════════════════════════════════════════════════════
+  let inboxUnsub = null, viewTimer = null, lastViewJson = '';
+  C.ownerStart = function (fb, uid) {
+    C.fb = fb; C.ownerUid = uid;
+    try { if (inboxUnsub) inboxUnsub(); } catch (e) {}
+    const s = fb.store;
+    try {
+      inboxUnsub = s.onSnapshot(s.collection(fb.db, 'farms', uid, 'inbox'), snap => {
+        C.inbox = snap.docs.map(d => d.data() || {}).filter(x => x && x.id);
+        C.inboxReady = true;
+        paintOwnerCard();
+        if (C._inboxOpen) C.openInbox(C._inboxFilter, true);
+      }, () => {});
+    } catch (e) {}
+    C.publishViewSoon();
+  };
+  C.ownerStop = function () { try { if (inboxUnsub) inboxUnsub(); } catch (e) {} inboxUnsub = null; C.ownerUid = null; C.inbox = []; };
+
+  // The small read-only list the collector sees: names and what each party owes.
+  function viewParties() {
+    const st = window.state || {};
+    const bal = {};
+    try { buyerBalances().forEach(x => { bal[x.party.id] = x.balance; }); } catch (e) {}
+    return (st.parties || []).map(p => ({ id: p.id, name: String(p.name || ''), balance: r2(bal[p.id] || 0) }));
+  }
+  C.viewParties = viewParties;
+  C.publishViewSoon = function () {
+    if (!C.ownerUid) return;
+    clearTimeout(viewTimer);
+    viewTimer = setTimeout(C.publishView, 2500);
+  };
+  C.publishView = async function () {
+    if (!C.fb || !C.ownerUid || !navigator.onLine) return;
+    const parties = viewParties();
+    const json = JSON.stringify(parties);
+    if (json === lastViewJson) return;
+    try {
+      const s = C.fb.store, b = s.writeBatch(C.fb.db);
+      b.set(s.doc(C.fb.db, 'farms', C.ownerUid, 'collectorView', 'current'), { v: 1, at: new Date().toISOString(), parties });
+      await b.commit();
+      lastViewJson = json;
+    } catch (e) { /* tried again on the next sync */ }
+  };
+
+  const waitingItems = () => C.inbox.filter(x => x.status === 'waiting');
+  function inboxCardHtml() {
+    if (!C.ownerUid || !C.inbox.length) return '';
+    const w = waitingItems();
+    const byName = {};
+    w.forEach(x => { const k = x.byName || 'Collector'; byName[k] = (byName[k] || 0) + 1; });
+    const line = w.length
+      ? Object.keys(byName).map(k => `<strong>${esc(k)}: ${byName[k]} waiting</strong>`).join(' · ')
+      : '<span>Recoveries inbox: nothing waiting</span>';
+    return `<div class="coll-card${w.length ? ' has' : ''}" id="collectorInboxCard">
+      ${icon('inbox', 18)}<span class="cc-text">${line}${w.length ? `<small>${rs(w.reduce((t, x) => t + num(x.amount), 0))} to check</small>` : ''}</span>
+      <button type="button" class="${w.length ? '' : 'secondary'}" onclick="__collector.openInbox('waiting')">Open</button></div>`;
+  }
+  C.cardHtml = function () { try { return inboxCardHtml(); } catch (e) { return ''; } };
+  function paintOwnerCard() {
+    const el = document.getElementById('collectorInboxCard');
+    const html = inboxCardHtml();
+    if (el) { if (html) el.outerHTML = html; else el.remove(); return; }
+    const host = document.getElementById('collectorCardHost');
+    if (host) host.innerHTML = html;
+  }
+
+  function isApproved(itemId) {
+    const st = window.state || {};
+    const inBooks = (st.buyerPayments || []).some(p => p.collectorInboxId === itemId);
+    const inBin = (st.recycleBin || []).some(r => r && r.item && r.item.collectorInboxId === itemId);
+    return inBooks || inBin;
+  }
+  C.isApproved = isApproved;
+  function possibleDuplicate(it) {
+    return ((window.state || {}).buyerPayments || []).some(p => p.partyId === it.partyId && p.date === it.date &&
+      Math.abs(num(p.amount) - num(it.amount)) < 0.01 && p.collectorInboxId !== it.id);
+  }
+
+  C._inboxFilter = 'waiting';
+  C.openInbox = function (filter, keepScroll) {
+    C._inboxFilter = filter || 'waiting';
+    const f = C._inboxFilter;
+    const list = C.inbox.filter(x => f === 'all' || x.status === f)
+      .sort((a, b) => String(b.collectedAt).localeCompare(String(a.collectedAt)));
+    const count = s => C.inbox.filter(x => s === 'all' || x.status === s).length;
+    const tabs = [['waiting', 'Waiting'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['all', 'All']]
+      .map(([k, l]) => `<button type="button" class="${k === f ? '' : 'secondary'}" onclick="__collector.openInbox('${k}')">${l} ${count(k)}</button>`).join('');
+    const body = `<div class="coll-tabs">${tabs}</div>` + (list.length ? list.map(itemHtml).join('') : '<div class="empty">Nothing here.</div>');
+    const modalBody = document.getElementById('editModalBody');
+    const scroll = keepScroll && modalBody ? modalBody.scrollTop : 0;
+    if (C._inboxOpen && document.getElementById('collInbox')) {
+      document.getElementById('collInbox').innerHTML = body;
+    } else {
+      openDialog('Recoveries inbox', `<div id="collInbox" class="coll-inbox">${body}</div>`);
+      C._inboxOpen = true;
+      const modal = document.getElementById('editModal');
+      const watch = setInterval(() => { if (!modal || modal.style.display === 'none' || !document.getElementById('collInbox')) { C._inboxOpen = false; clearInterval(watch); } }, 500);
+    }
+    if (modalBody) modalBody.scrollTop = scroll;
+    list.forEach(x => { if (x.photoId) showPhotoInto('cph-' + x.id, x.photoId); });
+  };
+  function itemHtml(x) {
+    const party = (window.state.parties || []).find(p => p.id === x.partyId);
+    const statusLine = x.status === 'approved'
+      ? `<p class="ci-st good">Approved ${esc(whenText(x.decidedAt))}</p>`
+      : x.status === 'rejected'
+        ? `<p class="ci-st bad">Rejected ${esc(whenText(x.decidedAt))}: ${esc(x.reason || '')}</p>` : '';
+    const dup = x.status === 'waiting' && possibleDuplicate(x)
+      ? '<p class="ci-warn">A payment with the same party, amount and date is already in the books. Check it is not the same money.</p>' : '';
+    const gone = x.status === 'waiting' && !party ? '<p class="ci-warn">This party is no longer in the books. It can only be rejected.</p>' : '';
+    const acts = x.status === 'waiting' ? `<div class="ci-acts" id="cia-${esc(x.id)}">
+        ${party ? `<button type="button" onclick="__collector.approve('${esc(x.id)}', this)">${icon('check', 16)}Approve</button>` : ''}
+        <button type="button" class="danger" onclick="__collector.askReject('${esc(x.id)}')">Reject</button></div>` : '';
+    return `<div class="coll-item">
+      <div class="ci-top"><strong>${esc(party ? party.name : x.partyName)}</strong><span class="ci-amt">${rs(x.amount)}</span></div>
+      <div class="ci-meta">${esc(x.method)} · collected ${esc(whenText(x.collectedAt))} · by ${esc(x.byName || 'Collector')}</div>
+      ${x.note ? `<div class="ci-note">${esc(x.note)}</div>` : ''}
+      ${x.photoId ? `<div class="ci-photo" id="cph-${esc(x.id)}"><span class="muted-note">Loading photo...</span></div>` : ''}
+      ${x.audioId ? `<div class="ci-voice" id="cvo-${esc(x.id)}"><button type="button" class="secondary" onclick="__collector.playInto('cvo-${esc(x.id)}','${esc(x.audioId)}')">${icon('message', 16)}Play voice note</button></div>` : ''}
+      ${statusLine}${dup}${gone}${acts}</div>`;
+  }
+
+  // Approve: one ordinary buyer payment. The id is fixed by the inbox item, and
+  // the books are checked first, so a second approve (another click, another
+  // device, a stale screen) finds the payment and adds nothing.
+  C.approve = function (itemId, btn) {
+    if (btn) btn.disabled = true;
+    const it = C.inbox.find(x => x.id === itemId);
+    if (!it || it.status !== 'waiting') return false;
+    const st = window.state;
+    if (isApproved(itemId)) { markDecided(it, { status: 'approved' }); return false; }
+    const party = (st.parties || []).find(p => p.id === it.partyId);
+    if (!party) { showToast('That party is no longer in the books.', 'error'); return false; }
+    const amount = r2(it.amount);
+    if (!(amount > 0)) return false;
+    const who = it.byName || 'Collector';
+    const pay = stamped({
+      id: 'col-' + it.id, date: it.date, partyId: it.partyId, amount, method: it.method === 'Bank' ? 'Bank' : 'Cash',
+      paymentBucket: 'credit', notes: 'Recovered by ' + who + (it.note ? ' · ' + it.note : ''),
+      recoveredBy: who, collectorInboxId: it.id, collectedAt: it.collectedAt || '',
+      photoId: it.photoId || null, audioId: it.audioId || null, audioMime: it.audioMime || ''
+    });
+    st.buyerPayments.push(pay);
+    logActivity(`Approved recovery by ${who}: ${money(amount)} from ${party.name} (${pay.method})`);
+    save();
+    markDecided(it, { status: 'approved', paymentId: pay.id });
+    return true;
+  };
+  C.askReject = function (itemId) {
+    const box = document.getElementById('cia-' + itemId);
+    if (!box) return;
+    box.innerHTML = `<label class="ci-reason">Reason for rejecting (Usman will see this)
+      <textarea id="crr-${esc(itemId)}" rows="2" maxlength="500"></textarea></label>
+      <p class="ci-warn" id="cre-${esc(itemId)}" style="display:none;">Write a reason first.</p>
+      <div class="ci-acts"><button type="button" class="danger" onclick="__collector.reject('${esc(itemId)}', document.getElementById('crr-${esc(itemId)}').value)">Reject</button>
+      <button type="button" class="secondary" onclick="__collector.openInbox(__collector._inboxFilter, true)">Cancel</button></div>`;
+    const t = document.getElementById('crr-' + itemId); if (t) t.focus();
+  };
+  C.reject = function (itemId, reason) {
+    const it = C.inbox.find(x => x.id === itemId);
+    if (!it || it.status !== 'waiting') return false;
+    reason = String(reason || '').trim();
+    if (!reason) { const e = document.getElementById('cre-' + itemId); if (e) e.style.display = 'block'; return false; }
+    if (isApproved(itemId)) { markDecided(it, { status: 'approved' }); return false; }
+    markDecided(it, { status: 'rejected', reason: reason.slice(0, 500) });
+    try { logActivity(`Rejected recovery by ${it.byName || 'Collector'}: ${money(it.amount)} from ${it.partyName}`, reason); save(); } catch (e) {}
+    return true;
+  };
+  function markDecided(it, patch) {
+    Object.assign(it, patch, { decidedAt: new Date().toISOString() });
+    paintOwnerCard();
+    if (C._inboxOpen) C.openInbox(C._inboxFilter, true);
+    if (!C.fb || !C.ownerUid) return;
+    try {
+      const s = C.fb.store, b = s.writeBatch(C.fb.db);
+      b.set(s.doc(C.fb.db, 'farms', C.ownerUid, 'inbox', it.id), Object.assign({}, it));
+      b.commit().catch(() => {});      // queued by Firestore while offline
+    } catch (e) {}
+    C.publishViewSoon();
+  }
+
+  // ── Media, loaded only when opened ──────────────────────────────
+  const mediaCache = {};
+  async function loadMedia(mid) {
+    if (mediaCache[mid]) return mediaCache[mid];
+    if (!C.fb || !C.ownerUid) throw new Error('Sign in to the cloud on this device to open it.');
+    const s = C.fb.store;
+    const first = await withTimeout(s.getDoc(s.doc(C.fb.db, 'farms', C.ownerUid, 'media', mid)), 15000);
+    if (!first || !first.exists()) throw new Error('Not in the cloud yet.');
+    const d = first.data() || {};
+    let b64 = d.data || '';
+    for (let i = 1; i < (d.parts || 1); i++) {
+      const p = await withTimeout(s.getDoc(s.doc(C.fb.db, 'farms', C.ownerUid, 'media', mid + '~p' + i)), 15000);
+      b64 += (p && p.exists() && (p.data() || {}).data) || '';
+    }
+    const blob = b64ToBlob(b64, d.mime);
+    return (mediaCache[mid] = { url: URL.createObjectURL(blob), mime: d.mime || '', size: blob.size, kind: d.kind });
+  }
+  C.loadMedia = loadMedia;
+  async function showPhotoInto(elId, mid) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    try {
+      const m = await loadMedia(mid);
+      const now = document.getElementById(elId);
+      if (now) now.innerHTML = `<img src="${m.url}" alt="Photo of the payment" class="ci-img">`;
+    } catch (e) {
+      const now = document.getElementById(elId);
+      if (now) now.innerHTML = `<span class="muted-note">Photo could not be loaded. ${esc(e.message || '')}</span>`;
+    }
+  }
+  C.playInto = async function (elId, mid) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = '<span class="muted-note">Loading voice note...</span>';
+    try {
+      const m = await loadMedia(mid);
+      el.innerHTML = `<audio controls autoplay preload="auto" src="${m.url}"></audio>
+        <a class="muted-note" href="${m.url}" download="voice-note${/mp4/.test(m.mime) ? '.m4a' : /ogg/.test(m.mime) ? '.ogg' : '.webm'}">Download</a>`;
+      const a = el.querySelector('audio');
+      a.addEventListener('error', () => {
+        const p = document.createElement('p');
+        p.className = 'ci-warn';
+        p.textContent = 'This browser cannot play this recording (' + (m.mime || 'unknown type') + '). Open it on the laptop, or use Download.';
+        el.appendChild(p);
+      });
+    } catch (e) {
+      el.innerHTML = `<span class="muted-note">Voice note could not be loaded. ${esc(e.message || '')}</span>`;
+    }
+  };
+  // From a payment record or a statement: photo and voice note in one small window.
+  C.openPaymentMedia = function (payId) {
+    const p = ((window.state || {}).buyerPayments || []).find(x => x.id === payId);
+    if (!p) return;
+    openDialog('Recovered by ' + (p.recoveredBy || 'collector'), `<div class="coll-inbox">
+      <div class="coll-item"><div class="ci-top"><strong>${esc(partyName(p.partyId))}</strong><span class="ci-amt">${rs(p.amount)}</span></div>
+      <div class="ci-meta">${esc(p.method)} · ${esc(p.date)}${p.collectedAt ? ' · collected ' + esc(whenText(p.collectedAt)) : ''}</div>
+      ${p.photoId ? '<div class="ci-photo" id="pmph"><span class="muted-note">Loading photo...</span></div>' : ''}
+      ${p.audioId ? `<div class="ci-voice" id="pmvo"><button type="button" class="secondary" onclick="__collector.playInto('pmvo','${esc(p.audioId)}')">${icon('message', 16)}Play voice note</button></div>` : ''}
+      </div></div>`);
+    if (p.photoId) showPhotoInto('pmph', p.photoId);
+  };
+  // Little buttons for any list that shows a payment.
+  C.mediaBtns = function (p) {
+    if (!p || !(p.photoId || p.audioId)) return '';
+    return `<button type="button" class="coll-media" title="Photo and voice note from ${esc(p.recoveredBy || 'collector')}" onclick="event.stopPropagation();__collector.openPaymentMedia('${esc(p.id)}')">${p.photoId ? 'Photo' : ''}${p.photoId && p.audioId ? ' + ' : ''}${p.audioId ? 'Voice' : ''}</button>`;
+  };
+  C.mediaBtnsById = function (payId) {
+    if (!payId) return '';
+    return C.mediaBtns(((window.state || {}).buyerPayments || []).find(x => x.id === payId));
+  };
+})();
+</script>
 <script type="module">
 // ── Firebase sync ──────────────────────────────────────────────
 // localStorage stays the working store: every read and every write in the rest
@@ -11948,6 +13067,7 @@ async function flush() {
     await pushKeys(keys);
     SYNC.lastSync = new Date().toISOString();
     setStatus('synced');
+    if (window.__collector) window.__collector.publishViewSoon();
   } catch (e) {
     // The write is still queued inside Firestore's own offline layer, and the
     // data is already safe in localStorage either way.
@@ -12019,6 +13139,7 @@ function applyRemote(remote) {
     SYNC.lastSync = new Date().toISOString();
     setStatus('synced');
     if (typeof window.showToast === 'function') window.showToast('Updated from another device');
+    if (window.__collector) window.__collector.publishViewSoon();
   } catch (e) {
     setStatus('error', msgOf(e));
   } finally {
@@ -12246,6 +13367,7 @@ SYNC.signOut = async function () {
   );
   if (!ok) return;
   try { if (unsub) unsub(); } catch (e) {}
+  try { if (window.__collector) window.__collector.ownerStop(); } catch (e) {}
   try { await fb.auth.signOut(fb.authInst); } catch (e) {}
   SYNC.user = null;
   SYNC.mode = 'signed-out';
@@ -12277,6 +13399,18 @@ SYNC.hideGate = hideGate;
 // Local-only: the SDK never arrived, or there is no network and this device has
 // never signed in. The original password gate is still there for exactly this.
 function goLocalOnly(reason) {
+  // Usman's phone with no signal: open his screen from the last role the server
+  // gave, keep entries on the phone, and try the cloud again when it comes back.
+  const coll = window.__collector, role = coll && coll.cachedRole();
+  if (role && !fb) {
+    SYNC.mode = 'collector';
+    coll.start(null, null, role);
+    if (!SYNC._bootRetry) {
+      SYNC._bootRetry = true;
+      window.addEventListener('online', () => { if (!fb) boot(true); });
+    }
+    return;
+  }
   SYNC.mode = 'local-only';
   SYNC.available = false;
   setStatus('offline', reason || '');
@@ -12284,8 +13418,8 @@ function goLocalOnly(reason) {
 }
 SYNC.goLocalOnly = goLocalOnly;
 
-(async function boot() {
-  showGate('wait');
+async function boot(quiet) {
+  if (!quiet) showGate('wait');
   let sdk;
   try {
     sdk = await loadSdk();
@@ -12320,6 +13454,18 @@ SYNC.goLocalOnly = goLocalOnly;
         showGate('firebase');
         return;
       }
+      // A field collector's account never runs the ledger sync. Its role is read
+      // from /collectors/{uid} on the server; anything else is the owner, as before.
+      const coll = window.__collector;
+      const role = coll ? await coll.detect(fb, user) : null;
+      if (role) {
+        try { if (unsub) unsub(); } catch (e) {}
+        SYNC.user = null;
+        SYNC.mode = 'collector';
+        hideGate();
+        coll.start(fb, { uid: user.uid, email: user.email }, role);
+        return;
+      }
       SYNC.user = { uid: user.uid, email: user.email };
       SYNC.mode = 'on';
       hideGate();
@@ -12332,6 +13478,7 @@ SYNC.goLocalOnly = goLocalOnly;
         if (!ok) return;
       }
       listen();
+      if (coll) coll.ownerStart(fb, user.uid);
       try { await flush(); } catch (e) {}
       SYNC.lastSync = SYNC.lastSync || new Date().toISOString();
       setStatus(navigator.onLine ? 'synced' : 'offline');
@@ -12340,7 +13487,8 @@ SYNC.goLocalOnly = goLocalOnly;
   } catch (e) {
     goLocalOnly(msgOf(e));
   }
-})();
+}
+boot();
 
 window.addEventListener('online', () => {
   if (SYNC.mode === 'on') { setStatus('syncing'); flush(); }
