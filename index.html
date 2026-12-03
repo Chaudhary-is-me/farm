@@ -11977,7 +11977,7 @@ document.addEventListener('change',function(e){
 // only then does it become an ordinary buyer payment.
 //
 //     /collectors/{collectorUid}           { role:'collector', farm:<owner uid>, name }  (console only)
-//     /farms/{owner}/collectorView/current { v, at, parties:[{id,name,balance}] }      (owner writes)
+//     /farms/{owner}/collectorView/current { v:2, at, names:[{id,name}] }   (owner writes; NO balances)
 //     /farms/{owner}/inbox/{id}            the entry; the owner sets status approved/rejected
 //     /farms/{owner}/media/{id}[~pN]       one photo or voice note, base64, loaded only when opened
 //
@@ -11993,7 +11993,6 @@ document.addEventListener('change',function(e){
   let PART_CHARS = 700000;                    // base64 per media document (rules cap 800000)
   const PHOTO_LONG = 800, PHOTO_TARGET = 30 * 1024, PHOTO_CAP = 60 * 1024;
   const VOICE_MAX_S = 60, VOICE_BPS = 16000, VOICE_CAP = 2400 * 1024;
-  const OVER_MSG = 'More than the outstanding balance. Check the amount.';
 
   // ── small helpers ───────────────────────────────────────────────
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12207,7 +12206,11 @@ document.addEventListener('change',function(e){
   };
 
   // ── Collector: what he can see ──────────────────────────────────
-  C.view = null;    // { at, parties }
+  C.view = null;    // { at, parties: [{ id, name }] }: names only, never a balance
+  // Whatever arrives or was cached by an older version, keep the id and the name, nothing else.
+  function onlyNames(list) {
+    return (Array.isArray(list) ? list : []).filter(x => x && x.id).map(x => ({ id: String(x.id), name: String(x.name || '') }));
+  }
   C.mine = [];      // his entries as the server has them
   async function refreshView() {
     if (!C.fb || !C.role || !navigator.onLine) return;
@@ -12216,7 +12219,7 @@ document.addEventListener('change',function(e){
       const snap = await withTimeout(s.getDoc(s.doc(C.fb.db, 'farms', C.role.farm, 'collectorView', 'current')), 10000);
       if (snap && snap.exists()) {
         const d = snap.data() || {};
-        C.view = { at: d.at || '', parties: Array.isArray(d.parties) ? d.parties : [] };
+        C.view = { at: d.at || '', parties: onlyNames(d.names) };
         dset('collectorView', JSON.stringify(C.view));
         C.viewErr = '';
       } else C.viewErr = 'Chaudhary\'s app has not published the party list yet.';
@@ -12252,15 +12255,6 @@ document.addEventListener('change',function(e){
     C.mine.forEach(x => { if (!local.some(l => l.id === x.id)) out.push(Object.assign({}, x, { status: x.status === 'approved' ? 'Approved' : x.status === 'rejected' ? 'Rejected' : 'Waiting' })); });
     return out.sort((a, b) => String(b.collectedAt).localeCompare(String(a.collectedAt)));
   }
-  // What a party still owes as far as this phone knows: the published balance,
-  // less his own entries that have not been approved yet.
-  function partyAvailable(pid, entries) {
-    const p = (C.view && C.view.parties || []).find(x => x.id === pid);
-    const pending = entries.filter(e => e.partyId === pid && (e.status === 'Waiting' || e.status === 'Waiting to send'))
-      .reduce((t, e) => t + num(e.amount), 0);
-    return { balance: p ? num(p.balance) : 0, pending, available: r2((p ? num(p.balance) : 0) - pending) };
-  }
-  C._available = partyAvailable;
 
   // ── Collector: screen ───────────────────────────────────────────
   const ui = { tab: 'new', search: '', partyId: '', method: 'Cash', formId: '', photo: null, audio: null, video: null, busy: false, msg: '' };
@@ -12274,7 +12268,11 @@ document.addEventListener('change',function(e){
     if (app) app.hidden = false;
     const g = document.getElementById('gateOverlay');
     if (g) g.style.display = 'none';
-    if (!C.view) C.view = djson('collectorView', null);
+    if (!C.view) {
+      const cached = djson('collectorView', null);
+      C.view = cached ? { at: cached.at || '', parties: onlyNames(cached.parties) } : null;
+      dset('collectorView', C.view ? JSON.stringify(C.view) : '');   // an older copy may hold balances: rewrite it clean
+    }
     if (!ui.formId) ui.formId = newId();
     paintAll();
     if (!C._wired) {
@@ -12339,7 +12337,7 @@ document.addEventListener('change',function(e){
     main.dataset.party = '';
     main.dataset.view = C.view ? (C.view.at || '1') : '';
     const parties = (C.view && C.view.parties || []).slice()
-      .sort((a, b) => num(b.balance) - num(a.balance) || String(a.name).localeCompare(String(b.name)));
+      .sort(byName);
     const q = ui.search.trim().toLowerCase();
     const shown = q ? parties.filter(p => String(p.name).toLowerCase().includes(q)) : parties;
     const note = !C.view
@@ -12352,36 +12350,31 @@ document.addEventListener('change',function(e){
       </label>
       ${note}
       <div class="cl-plist" id="clPlist">${partyRows(shown, entries)}</div>
-      ${C.view && C.view.at ? `<p class="cl-foot" id="clFoot">Balances as of ${esc(whenText(C.view.at))}</p>` : ''}`;
+      ${C.view && C.view.at ? `<p class="cl-foot" id="clFoot">Party list as of ${esc(whenText(C.view.at))}</p>` : ''}`;
     if (typing) { const s = document.getElementById('clSearch'); if (s) { s.focus(); try { s.setSelectionRange(s.value.length, s.value.length); } catch (e) {} } }
   }
   function partyRows(list, entries) {
     if (!list.length) return C.view ? '<p class="cl-empty">No party matches.</p>' : '';
-    return list.map(p => {
-      const a = partyAvailable(p.id, entries);
-      return `<button type="button" class="cl-prow" onclick="__collector.pick('${esc(p.id)}')">
-        <span class="cl-pname">${esc(p.name)}</span>
-        <span class="cl-pbal ${a.available > 0.009 ? 'due' : ''}">${rs(a.available)}${a.pending ? `<small>${rs(a.pending)} waiting</small>` : ''}</span>
-      </button>`;
-    }).join('');
+    return list.map(p => `<button type="button" class="cl-prow" onclick="__collector.pick('${esc(p.id)}')">
+        <span class="cl-pname">${esc(p.name)}</span></button>`).join('');
   }
   C.search = function (v) {
     ui.search = v || '';
     const q = ui.search.trim().toLowerCase();
-    const parties = (C.view && C.view.parties || []).slice().sort((a, b) => num(b.balance) - num(a.balance));
+    const parties = (C.view && C.view.parties || []).slice().sort(byName);
     const el = document.getElementById('clPlist');
     if (el) el.innerHTML = partyRows(q ? parties.filter(p => String(p.name).toLowerCase().includes(q)) : parties, C._entries || []);
   };
   C.pick = function (pid) { ui.partyId = pid; ui.msg = ''; ui.tab = 'new'; paintAll(); };
   C.unpick = function () { ui.partyId = ''; paintAll(); };
 
+  function byName(a, b) { return String(a.name).localeCompare(String(b.name)); }
   function partyOf(pid) { return (C.view && C.view.parties || []).find(x => x.id === pid) || null; }
   function paintFormHead(entries) {
     const head = document.getElementById('clFormHead');
     const p = partyOf(ui.partyId);
     if (!head || !p) return;
-    const a = partyAvailable(p.id, entries);
-    head.innerHTML = `<div><strong>${esc(p.name)}</strong><small>Outstanding ${rs(a.available)}${a.pending ? ' (after ' + rs(a.pending) + ' waiting)' : ''}</small></div>
+    head.innerHTML = `<div><strong>${esc(p.name)}</strong></div>
       <button type="button" class="cl-link" onclick="__collector.unpick()">Change</button>`;
   }
   function paintForm(main, entries) {
@@ -12978,8 +12971,6 @@ document.addEventListener('change',function(e){
       const raw = (document.getElementById('clAmt') || {}).value;
       const amount = r2(raw);
       if (!(amount > 0)) { setErr('Enter the amount you collected.'); return; }
-      const a = partyAvailable(p.id, C._entries || []);
-      if (amount > a.available + 0.009) { setErr(OVER_MSG); return; }
       const note = String((document.getElementById('clNote') || {}).value || '').trim().slice(0, 1000);
       const id = ui.formId;
       const now = new Date();
@@ -13073,12 +13064,10 @@ document.addEventListener('change',function(e){
   };
   C.ownerStop = function () { try { if (inboxUnsub) inboxUnsub(); } catch (e) {} inboxUnsub = null; C.ownerUid = null; C.inbox = []; };
 
-  // The small read-only list the collector sees: names and what each party owes.
+  // The small read-only list the collector sees: party ids and names. Nothing else,
+  // no balance and no amount of any kind.
   function viewParties() {
-    const st = window.state || {};
-    const bal = {};
-    try { buyerBalances().forEach(x => { bal[x.party.id] = x.balance; }); } catch (e) {}
-    return (st.parties || []).map(p => ({ id: p.id, name: String(p.name || ''), balance: r2(bal[p.id] || 0) }));
+    return ((window.state || {}).parties || []).map(p => ({ id: p.id, name: String(p.name || '') }));
   }
   C.viewParties = viewParties;
   C.publishViewSoon = function () {
@@ -13093,7 +13082,9 @@ document.addEventListener('change',function(e){
     if (json === lastViewJson) return;
     try {
       const s = C.fb.store, b = s.writeBatch(C.fb.db);
-      b.set(s.doc(C.fb.db, 'farms', C.ownerUid, 'collectorView', 'current'), { v: 1, at: new Date().toISOString(), parties });
+      // set() without merge REPLACES the document, so fields an older version wrote
+      // there (the balances) are gone after this write.
+      b.set(s.doc(C.fb.db, 'farms', C.ownerUid, 'collectorView', 'current'), { v: 2, at: new Date().toISOString(), names: parties });
       await b.commit();
       lastViewJson = json;
     } catch (e) { /* tried again on the next sync */ }
@@ -13156,6 +13147,10 @@ document.addEventListener('change',function(e){
     if (modalBody) modalBody.scrollTop = scroll;
     list.forEach(x => { if (x.photoId) showPhotoInto('cph-' + x.id, x.photoId); if (x.thumbId) showThumbInto('in-' + x.id, x.thumbId); });
   };
+  function partyOwes(pid) {
+    try { const b = buyerBalances().find(x => x.party.id === pid); return b ? num(b.balance) : 0; } catch (e) { return 0; }
+  }
+  C._partyOwes = partyOwes;
   function itemHtml(x) {
     const party = (window.state.parties || []).find(p => p.id === x.partyId);
     const statusLine = x.status === 'approved'
@@ -13164,6 +13159,11 @@ document.addEventListener('change',function(e){
         ? `<p class="ci-st bad">Rejected ${esc(whenText(x.decidedAt))}: ${esc(x.reason || '')}</p>` : '';
     const dup = x.status === 'waiting' && possibleDuplicate(x)
       ? '<p class="ci-warn">A payment with the same party, amount and date is already in the books. Check it is not the same money.</p>' : '';
+    // The collector no longer sees balances, so the check is made here, against the
+    // books as they stand now. A warning only: approving is still allowed.
+    const owed = party ? partyOwes(party.id) : 0;
+    const over = x.status === 'waiting' && party && num(x.amount) > owed + 0.009
+      ? `<p class="ci-warn ci-over">More than ${esc(party.name)}'s outstanding balance of ${rs(Math.max(0, owed))}. Check the amount before approving.</p>` : '';
     const gone = x.status === 'waiting' && !party ? '<p class="ci-warn">This party is no longer in the books. It can only be rejected.</p>' : '';
     const acts = x.status === 'waiting' ? `<div class="ci-acts" id="cia-${esc(x.id)}">
         ${party ? `<button type="button" onclick="__collector.approve('${esc(x.id)}', this)">${icon('check', 16)}Approve</button>` : ''}
@@ -13175,7 +13175,7 @@ document.addEventListener('change',function(e){
       ${x.photoId ? `<div class="ci-photo" id="cph-${esc(x.id)}"><span class="muted-note">Loading photo...</span></div>` : ''}
       ${x.audioId ? `<div class="ci-voice">${voicePlayer('in-' + x.id, { load: () => loadMedia(x.audioId), secs: x.audioSecs, peaks: x.audioPeaks })}</div>` : ''}
       ${x.videoId ? videoBox('in-' + x.id, x) : ''}
-      ${statusLine}${dup}${gone}${acts}</div>`;
+      ${statusLine}${over}${dup}${gone}${acts}</div>`;
   }
 
   // Approve: one ordinary buyer payment. The id is fixed by the inbox item, and
@@ -13492,6 +13492,17 @@ function remoteFromDocs(docs) {
 // ── Firestore write ────────────────────────────────────────────
 const WRITER = Math.random().toString(36).slice(2);   // this tab, to ignore our own echo
 let lastPushed = {};                                  // key -> json last sent
+// key -> the last few versions this device itself sent or accepted. A cloud copy that
+// is one of these is our own past, not another device's change (see applyRemote).
+const ownVersions = {};
+function rememberOwn(key, json) {
+  if (typeof json !== 'string') return;
+  const l = ownVersions[key] || (ownVersions[key] = []);
+  if (l[l.length - 1] === json) return;
+  l.push(json);
+  if (l.length > 4) l.shift();
+}
+function isOwnVersion(key, json) { return (ownVersions[key] || []).includes(json) || lastPushed[key] === json; }
 let pendingTimer = null;
 let dirty = new Set();
 
@@ -13527,6 +13538,7 @@ async function pushKeys(keys) {
       for (let i = 0; i < prevParts(key); i++) batch.delete(store.doc(col, key + PART + i));
     }
     lastPushed[key] = json;
+    rememberOwn(key, json);
     wrote++;
   }
   if (!wrote) return;
@@ -13608,11 +13620,18 @@ function applyRemote(remote) {
       lastPushed[k] = JSON.stringify(next[k]);
       return;
     }
+    // The cloud copy is one this device itself sent or accepted (now or a moment ago):
+    // nothing new arrived from anywhere else. The difference is our own later change,
+    // not sent yet (the push waits a moment, or we were offline), or a copy held back
+    // while a form was open that is older than what we have since sent. Keep ours;
+    // asking "which device wins" here would offer to throw our change away.
+    if (isOwnVersion(k, incoming)) { next[k] = window.state[k]; return; }
     // Last write wins per key, but not silently over fresh local work.
     const recent = touched[k] && (Date.now() - touched[k]) < RECENT_EDIT_MS;
     if (recent) { clashes.push(k); next[k] = window.state[k]; return; }
     next[k] = remote[k];
     lastPushed[k] = incoming;
+    rememberOwn(k, incoming);
     changed++;
   });
   if (clashes.length) {
