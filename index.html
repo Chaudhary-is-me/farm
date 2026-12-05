@@ -2778,6 +2778,77 @@
     .ci-vplay { position: relative; display: block; width: 100%; min-height: 120px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #1b2420; color: #fff; overflow: hidden; }
     .ci-thumb img { display: block; width: 100%; max-height: 260px; object-fit: contain; }
     .ci-vlabel { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: rgba(0,0,0,.65); font-size: 14px; font-weight: 600; }
+    /* ── Govt rate by the sale's date, party discounts, rates report ── */
+    .rate-working > span { min-width: 0; }
+    .day-rate-ask { display: block; margin-top: 8px; }
+    .day-rate-ask input { width: 100%; max-width: 220px; }
+    .day-rate-note { display: block; margin-top: 6px; }
+    .day-rate-note:empty { display: none; }
+    .gr-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
+    .gr-links .link-btn { display: inline-flex; align-items: center; gap: 5px; }
+    .gr-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin: 10px 0 4px; }
+    .gr-add label { margin: 0; }
+    .gr-hist .gr-fix { min-height: 34px; padding: 0 12px; }
+    .pdl-rows { display: grid; gap: 2px; margin-top: 10px; }
+    .pdl-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+      width: 100%; text-align: left; background: none; color: var(--ink); box-shadow: none;
+      padding: 10px 12px; min-height: 56px; border-radius: var(--radius-sm); font-weight: 600;
+    }
+    .pdl-row:hover { background: var(--soft); box-shadow: none; }
+    .pdl-name { min-width: 0; }
+    .pdl-name strong { display: block; font-size: 13.5px; font-weight: 700; overflow-wrap: anywhere; }
+    .pdl-row small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .pdl-kg, .pdl-disc { text-align: right; font-size: 13px; white-space: nowrap; }
+    .pdl-disc strong { font-size: 14px; font-weight: 800; }
+    .pdl-now { display: grid; gap: 2px; padding: 12px 14px; margin-bottom: 12px; border-radius: var(--radius-sm); background: var(--soft); border: 1px solid var(--line); }
+    .pdl-now span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .pdl-now strong { font-size: 20px; font-weight: 800; }
+    .pdl-now small { font-size: 12px; color: var(--muted); }
+    .pdl-confirm { margin-top: 12px; }
+    .pdl-oldnew { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-size: 14px; }
+    .pdl-hist-h { margin: 18px 0 6px; font-size: 13px; font-weight: 800; }
+    .rd-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .rd-bar label { margin: 0; min-width: 180px; }
+    .rd-row { cursor: pointer; }
+    .rd-row.on > td { background: var(--accent-light); }
+    .rd-name { text-align: left; }
+    .rd-detail > td { padding: 6px 0 12px; background: var(--soft); }
+    .rd-h { margin: 18px 0 4px; font-size: 14px; font-weight: 800; }
+    .pl-head-r { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .pl-head-r .pt-disc { min-height: 34px; padding: 0 12px; font-size: 13px; gap: 5px; }
+    .rd-cards { display: none; }
+    .gr-plan-cards { display: none; }
+    .gr-pc { display: grid; gap: 3px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    .gr-pc.total { background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-top: 6px; }
+    .rd-card {
+      display: grid; gap: 3px; width: 100%; text-align: left; padding: 11px 12px; margin: 0;
+      background: none; color: var(--ink); box-shadow: none; border-radius: var(--radius-sm);
+      border-bottom: 1px solid var(--line); font-weight: 500; min-height: 0;
+    }
+    .rd-card.total { background: var(--soft); border: 1px solid var(--line); margin-bottom: 6px; }
+    .rd-card.on { background: var(--accent-light); }
+    .rd-c-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; min-width: 0; }
+    .rd-c-top > :first-child { min-width: 0; overflow-wrap: anywhere; }
+    .rd-c-top > strong:last-child { white-space: nowrap; font-weight: 800; }
+    .rd-c-sub { display: block; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    .rd-c-detail { display: grid; gap: 2px; padding: 4px 0 10px 12px; border-left: 3px solid var(--accent-light); margin: 0 0 6px 6px; }
+    .rd-c-sale { display: grid; gap: 2px; padding: 8px 10px; border-bottom: 1px dashed var(--line); font-size: 13px; }
+    @media (max-width: 640px) {
+      .rd-desk { display: none !important; }
+      .rd-cards { display: grid; gap: 0; }
+      .table-wrap:has(table.gr-plan) { display: none !important; }
+      .gr-plan-cards { display: grid; gap: 0; margin: 8px 0; }
+    }
+    @media (max-width: 640px) {
+      .gr-add { grid-template-columns: 1fr 1fr; }
+      .gr-add > button { grid-column: 1 / -1; }
+      .pdl-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+      .pdl-kg { grid-column: 1; grid-row: 2; text-align: left; display: flex; gap: 6px; align-items: baseline; }
+      .pdl-disc { grid-column: 2; grid-row: 1 / span 2; }
+      .rd-bar label { flex: 1 1 100%; }
+      .rd-bar > button { width: 100%; }
+    }
 </style>
 </head>
 <body>
@@ -3053,6 +3124,8 @@
       ['partyId', 'date'].forEach(nm => {
         const el = form.querySelector('[name=' + nm + ']');
         if (el) el.addEventListener('change', () => refreshSaleRate('saleForm'));
+        // A typed date fires input before change; follow it at once too.
+        if (el && nm === 'date') el.addEventListener('input', () => refreshSaleRate('saleForm'));
       });
       refreshSaleRate('saleForm');
       syncSaleWeights('saleForm');
@@ -3123,7 +3196,8 @@
       e.preventDefault(); if (beginSubmit(e.target)) return false;
       const data = Object.fromEntries(new FormData(e.target).entries());
       const usedVan = String(data.emptyWeight ?? '').trim() !== '' && String(data.loadedWeight ?? '').trim() !== '';
-      const empty = n(data.emptyWeight), loaded = n(data.loadedWeight), rate = n(data.rate);
+      const empty = n(data.emptyWeight), loaded = n(data.loadedWeight);
+      let rate = n(data.rate);
       let netKg;
       if (usedVan) {
         if (loaded <= empty) { alert('Loaded van weight must be greater than the empty van weight!'); return false; }
@@ -3140,10 +3214,31 @@
       // revenue, receivables, the party balance, break-even and profit.
       const override = !!data.rateOverride;
       delete data.rateOverride;
+      // A standard (not negotiated) sale is priced from the government rate of
+      // ITS OWN date minus the party's discount, worked out again here rather
+      // than trusted from the box, so a date changed at the last moment can
+      // never carry another day's rate into the sale.
+      let newDayRate = null, askedPending = false;
+      if (!override) {
+        let govt = govRateFor(data.date);
+        if (govt === null) {
+          const dayEl = e.target.querySelector('#sf_dayRate');
+          const typed = n(dayEl && dayEl.value);
+          if (typed > 0) { newDayRate = typed; govt = typed; }
+          else {
+            const dl = dayLong(data.date);
+            if (n(data.paid) > 0) { alert('Govt rate on ' + dl + '?\n\nNo government rate is saved for ' + dl + '. Type that day\'s rate in the box under the party. A sale with no rate cannot have a payment against it.'); if (dayEl) dayEl.focus(); return false; }
+            if (!confirm('Govt rate on ' + dl + '?\n\nNo government rate is saved for ' + dl + '. Press Cancel and type that day\'s rate in the box under the party, so this sale is priced at it.\n\nPress OK only to save it as a PENDING-RATE sale instead: the kg and birds count, the money does not, until a rate is assigned.')) { if (dayEl) dayEl.focus(); return false; }
+            askedPending = true;
+          }
+        }
+        rate = (govt !== null && hasPartyDiscount(data.partyId)) ? govt - partyDiscount(data.partyId) : 0;
+        data.rate = rate > 0 ? String(rate) : '';
+      }
       const pending = rate <= 0;
       if (pending) {
         if (n(data.paid) > 0) { alert('A sale with no rate cannot have a payment against it. Assign the rate first.'); return false; }
-        if (!confirm('No rate for this sale yet.\n\nSave it as a PENDING-RATE sale? The kg and birds will count; the money will not, until you assign a rate.')) return false;
+        if (!askedPending && !confirm('No rate for this sale yet.\n\nSave it as a PENDING-RATE sale? The kg and birds will count; the money will not, until you assign a rate.')) return false;
         data.status = 'Pending';
         data.rate = '';
         data.total = 0;
@@ -3160,6 +3255,12 @@
       const soldBirds = n(data.soldBirds);
       if (!isGeneralFlockId(data.flockId) && soldBirds > liveBirds(data.flockId)) { alert('Birds sold (' + soldBirds + ') cannot exceed live birds (' + liveBirds(data.flockId) + ').'); return false; }
       if (isPossibleDuplicate(state.sales, data, ['date','flockId','partyId','loadedWeight','emptyWeight','rate'])) { if (!confirm('Possible duplicate sale detected. Save anyway?')) return false; }
+      // Every check has passed: the day's rate typed into the form is saved for
+      // that date now, together with the sale, and never before.
+      if (newDayRate !== null && govRateFor(data.date) === null) {
+        setGovRate(data.date, newDayRate);
+        logActivity('Government rate for ' + data.date + ' set to ' + fmtRatePerKg(newDayRate) + ' (entered with a sale)');
+      }
       state.sales.push(stamped({ id: id(), ...data }));
       logActivity('Sale saved: ' + partyName(data.partyId) + ' · ' + data.netKg + ' kg · ' +
         (pending ? 'rate pending' : money(data.total) + (override ? ' (negotiated rate)' : '')));
@@ -5110,6 +5211,38 @@ function feedStock(type) {
       if (row) row.rate = n(rate);
       else state.govRates.push({ id: id(), date: String(dateStr), rate: n(rate) });
     }
+    // "2 Dec 2026": the date spelled out, so a question about a past day names it.
+    function dayLong(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+      if (!m) return String(iso || '');
+      return (+m[3]) + ' ' + MONTHS_SHORT[+m[2] - 1] + ' ' + m[1];
+    }
+    function round2(v) { return Math.round(n(v) * 100) / 100; }
+    // Sales a change to this day's government rate could re-price: priced at the
+    // standard rate (not pending, not negotiated by hand) and dated that day.
+    function govRateSalesOn(dateStr) {
+      return (state.sales || []).filter(x => String(x.date) === String(dateStr) && !isPendingSale(x) && !x.rateOverride);
+    }
+    // ── A party's discount history ─────────────────────────────
+    // Every change to a standing discount is appended here, on the party itself,
+    // and never removed. old/new are numbers, or null for "not agreed".
+    function discountValueOf(p) {
+      if (!p || p.discount === undefined || p.discount === null || String(p.discount).trim() === '') return null;
+      return n(p.discount);
+    }
+    function recordDiscountChange(p, oldVal, newVal) {
+      if (!p) return;
+      const a = oldVal === null || oldVal === undefined ? null : n(oldVal);
+      const b = newVal === null || newVal === undefined ? null : n(newVal);
+      if (a === b) return;
+      if (!Array.isArray(p.discountLog)) p.discountLog = [];
+      p.discountLog.push({ at: new Date().toISOString(), date: today(), old: a, new: b });
+    }
+    function discountLastChanged(p) {
+      const log = (p && Array.isArray(p.discountLog)) ? p.discountLog : [];
+      return log.length ? log[log.length - 1] : null;
+    }
+    function discountText(v) { return v === null || v === undefined ? 'none' : fmtRatePerKg(v); }
     // ── Standing feed rates ────────────────────────────────────
     // One standing rate per feed, per 50 kg bag. Unlike the government rate it is
     // never applied to anything already saved: the purchase form reads it as a
@@ -7029,12 +7162,18 @@ function feedStock(type) {
         return;
       }
       if (info.govt === null) {
+        // The sale's own day has no rate yet. Ask for THAT day's rate by name,
+        // here in the form, so nothing typed so far is lost. It is saved for
+        // that date together with the sale; cancelling the sale saves nothing.
+        const typed = form.dataset.dayRateFor === String(dateVal || '') ? (form.dataset.dayRate || '') : '';
         box.className = 'rate-working warn';
-        box.innerHTML = icon('warn', 14) + ' <span>No government rate set for ' + escapeHtml(dateVal || 'this date') +
-          '. <button type="button" class="link-btn" onclick="askGovRate(\'' + escapeHtml(dateVal || '') + '\')">Set the day\'s rate</button></span>';
-        rateEl.value = '';
+        box.innerHTML = icon('warn', 14) + ' <span><strong>Govt rate on ' + escapeHtml(dayLong(dateVal) || 'this date') + '?</strong> ' +
+          'No rate is saved for that day yet. Type it here; it is saved for ' + escapeHtml(dayLong(dateVal) || 'that day') + ' when this sale is saved.' +
+          '<span class="day-rate-ask"><input id="sf_dayRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Rs per kg" value="' +
+          escapeHtml(String(typed)) + '" oninput="onSaleDayRateTyped(this)" aria-label="Govt rate on ' + escapeHtml(dayLong(dateVal)) + '"></span>' +
+          '<span id="sf_dayRateNote" class="day-rate-note"></span></span>';
         rateEl.readOnly = true;
-        calcSaleTotal();
+        applySaleDayRate(form);
         return;
       }
       if (!hasPartyDiscount(partyId)) {
@@ -7057,6 +7196,38 @@ function feedStock(type) {
     }
     // Typing in the rate box only counts when the override is ticked; otherwise
     // the box is read-only and the working owns it.
+    // The day's rate typed into the sale form: work out this party's rate from
+    // it the same way a saved day rate would, and show the working.
+    function onSaleDayRateTyped(el) {
+      const form = el && el.form ? el.form : document.getElementById('saleForm');
+      if (!form) return;
+      form.dataset.dayRate = el.value;
+      form.dataset.dayRateFor = String(form.querySelector('[name=date]')?.value || '');
+      applySaleDayRate(form);
+    }
+    function applySaleDayRate(form) {
+      const rateEl = form.querySelector('[name=rate]');
+      const note = form.querySelector('#sf_dayRateNote');
+      const inp = form.querySelector('#sf_dayRate');
+      const partyId = form.querySelector('[name=partyId]')?.value;
+      const typed = n(inp && inp.value);
+      const pname = partyName(partyId) || 'this party';
+      if (rateEl) rateEl.value = '';
+      if (note) note.innerHTML = '';
+      if (typed > 0 && note) {
+        if (hasPartyDiscount(partyId)) {
+          const r = typed - partyDiscount(partyId);
+          if (rateEl) rateEl.value = r;
+          note.innerHTML = 'Govt <strong>' + fmtRatePerKg(typed) + '</strong> − <strong>' + moneyRate(partyDiscount(partyId)) +
+            '</strong> (' + escapeHtml(pname) + ') = <strong>' + fmtRatePerKg(r) + '</strong>';
+        } else {
+          note.innerHTML = 'No discount agreed for <strong>' + escapeHtml(pname) + '</strong> yet, so this is booked as a <strong>pending-rate sale</strong>. ' +
+            '<button type="button" class="link-btn" onclick="askPartyDiscount(\'' + escapeHtml(partyId || '') + '\')">Set a discount</button>';
+        }
+      }
+      calcSaleTotal();
+    }
+    window.onSaleDayRateTyped = onSaleDayRateTyped;
     function onSaleRateTyped() { calcSaleTotal(); }
     function onSaleOverrideToggle() { refreshSaleRate('saleForm'); }
     window.refreshSaleRate = refreshSaleRate;
@@ -7069,16 +7240,18 @@ function feedStock(type) {
     function askGovRate(dateStr) {
       const d = dateStr || today();
       const existing = govRateFor(d);
-      const affected = state.sales.filter(x => String(x.date) === String(d) && !isPendingSale(x) && !x.rateOverride);
+      const affected = govRateSalesOn(d);
       const body = '<p>One government rate is announced per day. Every sale on this date uses it, minus each party’s standing discount.</p>' +
         (existing !== null && affected.length
           ? '<div class="alert warn"><strong>' + affected.length + ' sale' + (affected.length === 1 ? '' : 's') +
-            ' already recorded on ' + escapeHtml(d) + '</strong><p>Changing the rate will re-price ' +
-            (affected.length === 1 ? 'it' : 'them') + ' and move the money. Sales with a negotiated rate are left alone.</p></div>'
+            ' already recorded on ' + escapeHtml(dayLong(d)) + '</strong><p>Changing the rate shows you exactly how ' +
+            (affected.length === 1 ? 'it' : 'they') + ' would be re-priced, and changes nothing until you confirm. Sales with a negotiated rate are left alone.</p></div>'
           : '') +
-        '<label>Government rate for ' + escapeHtml(d) + ' (Rs per kg)' +
-        '<input id="gr_rate" type="number" min="0" step="0.01" value="' + (existing === null ? '' : existing) + '" placeholder="e.g. 300"></label>';
-      openDialog('Government rate · ' + d, body +
+        '<label>Government rate for ' + escapeHtml(dayLong(d)) + ' (Rs per kg)' +
+        '<input id="gr_rate" type="number" min="0" step="0.01" value="' + (existing === null ? '' : existing) + '" placeholder="e.g. 300"></label>' +
+        '<div class="gr-links"><button type="button" class="link-btn" onclick="openGovRateHistory()">' + icon('calendar', 14) + ' Rate history: add or correct a past day</button>' +
+        '<button type="button" class="link-btn" onclick="openPartyDiscounts()">' + icon('users', 14) + ' Party discounts</button></div>';
+      openDialog('Government rate · ' + dayLong(d), body +
         '<div class="modal-actions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">' +
         '<button class="secondary" onclick="closeEdit()">Cancel</button>' +
         '<button onclick="saveGovRate(\'' + escapeHtml(d) + '\')">Save rate</button></div>');
@@ -7088,39 +7261,181 @@ function feedStock(type) {
       const el = document.getElementById('gr_rate');
       const val = n(el && el.value);
       if (!(val > 0)) { showToast('Enter a rate greater than 0.', 'error'); return; }
+      proposeGovRate(dateStr, val, false);
+    }
+    // ── Setting or correcting a day's rate ─────────────────────
+    // When sales already priced at the standard rate exist on that day, nothing
+    // is written until the user has seen each one: party, kg, old rate, new rate
+    // and the difference. Cancelling changes nothing at all.
+    //
+    // Correcting a rate moves each sale by exactly the change in the government
+    // rate, so every sale keeps the discount it was priced with (a party's
+    // discount changed since then does not reach back into old sales).
+    // Adding a rate to a day that had none: the sales already priced that day
+    // got their rate some other way, so the choice to re-price them is offered
+    // and "save the rate only" leaves them exactly as they are.
+    function govRatePlan(dateStr, val) {
       const before = govRateFor(dateStr);
-      // Sales already on this date that follow the standard rate. A negotiated
-      // one is never touched, which is the whole point of marking it.
-      const affected = state.sales.filter(x => String(x.date) === String(dateStr) && !isPendingSale(x) && !x.rateOverride);
-      if (before !== null && Math.abs(before - val) > 0.009 && affected.length) {
-        const lines = affected.slice(0, 6).map(x =>
-          '  ' + partyName(x.partyId) + ' · ' + kgFmt(n(x.netKg)) + ' · ' + money(n(x.total))).join('\n');
-        if (!confirm('Change the rate for ' + dateStr + ' from ' + fmtRatePerKg(before) + ' to ' + fmtRatePerKg(val) + '?\n\n' +
-            'This re-prices ' + affected.length + ' sale' + (affected.length === 1 ? '' : 's') + ' already recorded that day:\n' +
-            lines + (affected.length > 6 ? '\n  ...and ' + (affected.length - 6) + ' more' : '') +
-            '\n\nSales with a negotiated rate are not changed.')) return;
-        affected.forEach(x => {
-          const r = val - partyDiscount(x.partyId);
-          x.rate = r;
-          x.total = Math.round(n(x.netKg) * r * 100) / 100;
+      const sales = govRateSalesOn(dateStr);
+      const rows = sales.map(x => {
+        let newRate = null, why = '';
+        if (before !== null) newRate = round2(n(x.rate) + (val - before));
+        else if (hasPartyDiscount(x.partyId)) newRate = round2(val - partyDiscount(x.partyId));
+        else why = 'No discount agreed for this party: not changed';
+        const oldTotal = n(x.total);
+        const newTotal = newRate === null ? oldTotal : round2(n(x.netKg) * newRate);
+        const change = newRate !== null && Math.abs(newRate - n(x.rate)) > 0.009;
+        return { id: x.id, partyId: x.partyId, kg: n(x.netKg), oldRate: n(x.rate), newRate, oldTotal, newTotal,
+                 diff: newTotal - oldTotal, change, why, paidCut: change && n(x.paid) > newTotal + 0.009 ? n(x.paid) : 0 };
+      });
+      return { date: String(dateStr), val, before, rows, changing: rows.filter(r => r.change) };
+    }
+    function proposeGovRate(dateStr, val, fromHistory) {
+      const plan = govRatePlan(dateStr, val);
+      plan.fromHistory = !!fromHistory;
+      if (plan.before !== null && Math.abs(plan.before - val) <= 0.009) { commitGovRate(plan, false); return; }
+      if (!plan.changing.length && !plan.rows.length) { commitGovRate(plan, false); return; }
+      window.__govPlan = plan;
+      const dl = escapeHtml(dayLong(plan.date));
+      const sign = v => (v > 0.009 ? '+' : (v < -0.009 ? '−' : '')) + money(Math.abs(v));
+      const tbl = '<div class="table-wrap"><table class="list-table keep-table gr-plan"><thead><tr><th>Party</th><th class="num">Kg</th><th class="num">Old rate</th><th class="num">New rate</th><th class="num">Difference</th></tr></thead><tbody>' +
+        plan.rows.map(r => '<tr><td>' + escapeHtml(partyName(r.partyId) || 'Unknown party') + (r.why ? '<small class="td-sub">' + escapeHtml(r.why) + '</small>' : '') + '</td>' +
+          '<td class="num">' + kgFmt(r.kg) + '</td><td class="num">' + moneyRate(r.oldRate) + '</td>' +
+          '<td class="num">' + (r.newRate === null ? '<span class="muted-note">unchanged</span>' : '<strong>' + moneyRate(r.newRate) + '</strong>') + '</td>' +
+          '<td class="num ' + (r.diff > 0.009 ? 'good' : (r.diff < -0.009 ? 'bad' : '')) + '">' + (r.change ? sign(r.diff) : '–') + '</td></tr>').join('') +
+        '<tr class="total-row"><td><strong>Total</strong></td><td class="num">' + kgFmt(plan.changing.reduce((t, r) => t + r.kg, 0)) + '</td><td></td><td></td>' +
+        '<td class="num"><strong>' + sign(plan.changing.reduce((t, r) => t + r.diff, 0)) + '</strong></td></tr></tbody></table></div>' +
+        // The same rows as cards on a phone, where five columns do not fit.
+        '<div class="gr-plan-cards">' + plan.rows.map(r => '<div class="gr-pc"><span class="rd-c-top"><strong>' + escapeHtml(partyName(r.partyId) || 'Unknown party') + '</strong>' +
+          '<strong class="' + (r.diff > 0.009 ? 'good' : (r.diff < -0.009 ? 'bad' : '')) + '">' + (r.change ? sign(r.diff) : '–') + '</strong></span>' +
+          '<span class="rd-c-sub">' + kgFmt(r.kg) + ' · old ' + moneyRate(r.oldRate) + ' → new ' + (r.newRate === null ? 'unchanged' : '<strong>' + moneyRate(r.newRate) + '</strong>') + '</span>' +
+          (r.why ? '<span class="rd-c-sub">' + escapeHtml(r.why) + '</span>' : '') + '</div>').join('') +
+        '<div class="gr-pc total"><span class="rd-c-top"><strong>Total</strong><strong>' + sign(plan.changing.reduce((t, r) => t + r.diff, 0)) + '</strong></span>' +
+        '<span class="rd-c-sub">' + kgFmt(plan.changing.reduce((t, r) => t + r.kg, 0)) + ' re-priced</span></div></div>';
+      const cuts = plan.changing.filter(r => r.paidCut);
+      const head = plan.before !== null
+        ? '<p>Change the government rate for <strong>' + dl + '</strong> from <strong>' + fmtRatePerKg(plan.before) + '</strong> to <strong>' + fmtRatePerKg(val) + '</strong>?</p>' +
+          '<p>' + (plan.changing.length === 1 ? 'This sale' : 'These ' + plan.changing.length + ' sales') + ' already recorded that day would be re-priced. Each moves by the change in the government rate, so it keeps the discount it was priced with.</p>'
+        : '<p>Save <strong>' + fmtRatePerKg(val) + '</strong> as the government rate for <strong>' + dl + '</strong>?</p>' +
+          '<p>' + plan.rows.length + ' sale' + (plan.rows.length === 1 ? ' was' : 's were') + ' already priced that day before it had a saved rate. You can save the rate and leave ' +
+          (plan.rows.length === 1 ? 'it' : 'them') + ' exactly as ' + (plan.rows.length === 1 ? 'it is' : 'they are') +
+          (plan.changing.length ? ', or re-price ' + (plan.changing.length === 1 ? 'the one shown' : 'the ' + plan.changing.length + ' shown') + ' at this rate minus each party’s current discount.' : '.') + '</p>';
+      const btns = '<div class="modal-actions" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;">' +
+        '<button class="secondary" onclick="cancelGovRatePlan()">Cancel</button>' +
+        (plan.before === null ? '<button class="secondary" onclick="commitGovRatePlan(false)">Save rate only</button>' : '') +
+        (plan.changing.length ? '<button onclick="commitGovRatePlan(true)">' + (plan.before === null ? 'Save and re-price ' : 'Re-price ') +
+          plan.changing.length + ' sale' + (plan.changing.length === 1 ? '' : 's') + (plan.before === null ? '' : ' and save') + '</button>' : '') + '</div>';
+      openDialog('Check before re-pricing · ' + dayLong(plan.date), head + tbl +
+        (cuts.length ? '<p class="rpt-note">' + cuts.length + ' of these had more paid on the sale itself than its new total; the paid amount is cut to the new total, as before.</p>' : '') +
+        '<p class="rpt-note">Sales with a negotiated rate and pending-rate sales are not touched.</p>' + btns);
+    }
+    function cancelGovRatePlan() {
+      const plan = window.__govPlan;
+      window.__govPlan = null;
+      window.__afterGovRate = null;
+      closeEdit();
+      if (plan && plan.fromHistory) setTimeout(openGovRateHistory, 60);
+      showToast('Nothing changed', 'success');
+    }
+    function commitGovRatePlan(reprice) {
+      const plan = window.__govPlan;
+      window.__govPlan = null;
+      if (!plan) return;
+      // The books may have moved under an open dialog (another device, a sync):
+      // rebuild the plan and only go ahead if it still says the same thing.
+      const fresh = govRatePlan(plan.date, plan.val);
+      const sig = p => p.rows.map(r => r.id + ':' + r.oldRate + ':' + r.newRate).join('|') + '#' + p.before;
+      if (sig(fresh) !== sig(plan)) { showToast('The sales for that day changed meanwhile. Check them again.', 'error'); proposeGovRate(plan.date, plan.val, plan.fromHistory); return; }
+      fresh.fromHistory = plan.fromHistory;
+      commitGovRate(fresh, !!reprice);
+    }
+    function commitGovRate(plan, reprice) {
+      const { date, val, before } = plan;
+      let done = 0;
+      if (reprice) {
+        plan.changing.forEach(r => {
+          const x = byId(state.sales, r.id);
+          if (!x) return;
+          x.rate = r.newRate;
+          x.total = r.newTotal;
           if (n(x.paid) > n(x.total)) x.paid = n(x.total);
+          done++;
         });
-        logActivity('Government rate for ' + dateStr + ' changed to ' + fmtRatePerKg(val) + ', ' + affected.length + ' sale(s) re-priced');
-      } else {
-        logActivity('Government rate for ' + dateStr + ' set to ' + fmtRatePerKg(val));
       }
-      setGovRate(dateStr, val);
+      if (before !== null && Math.abs(before - val) > 0.009) {
+        logActivity('Government rate for ' + date + ' changed from ' + fmtRatePerKg(before) + ' to ' + fmtRatePerKg(val) +
+          (done ? ', ' + done + ' sale(s) re-priced' : ''));
+      } else {
+        logActivity('Government rate for ' + date + ' set to ' + fmtRatePerKg(val) +
+          (done ? ', ' + done + ' sale(s) re-priced' : (plan.rows.length && before === null ? ', ' + plan.rows.length + ' sale(s) that day left as they were' : '')));
+      }
+      setGovRate(date, val);
       save();
       closeEdit();
-      showToast('Rate for ' + dateStr + ' saved', 'success');
+      showToast('Rate for ' + dayLong(date) + ' saved' + (done ? ', ' + done + ' sale' + (done === 1 ? '' : 's') + ' re-priced' : ''), 'success');
       try { refreshSaleRate('saleForm'); } catch (e) {}
+      if (plan.fromHistory) { window.__afterGovRate = null; setTimeout(openGovRateHistory, 60); return; }
       // If this prompt interrupted opening a sale, carry on into it.
       const go2 = window.__afterGovRate;
       window.__afterGovRate = null;
       if (typeof go2 === 'function') setTimeout(go2, 60);
     }
+    // ── Rate history ───────────────────────────────────────────
+    // Every day with a saved government rate, newest first. A rate can be added
+    // for any past day or corrected, through the same check as above.
+    function openGovRateHistory() {
+      window.__afterGovRate = null;
+      const rows = (state.govRates || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const salesOn = d => (state.sales || []).filter(x => String(x.date) === String(d)).length;
+      const list = rows.length
+        ? '<div class="table-wrap"><table class="list-table keep-table gr-hist"><thead><tr><th>Date</th><th class="num">Govt rate</th><th class="num">Sales</th><th></th></tr></thead><tbody>' +
+          rows.map(r => '<tr><td>' + escapeHtml(dayLong(r.date)) + '</td><td class="num"><strong>' + fmtRatePerKg(r.rate) + '</strong></td>' +
+            '<td class="num">' + salesOn(r.date) + '</td>' +
+            '<td class="num"><button type="button" class="secondary gr-fix" onclick="pickGovRateDay(\'' + escapeHtml(r.date) + '\')">Correct</button></td></tr>').join('') +
+          '</tbody></table></div>'
+        : '<div class="empty">No government rate saved yet.</div>';
+      openDialog('Government rate history',
+        '<p>Every day with a saved rate, newest first. Add a rate for a past day or correct one. If sales were already priced that day, you see each one before anything changes.</p>' +
+        '<div class="gr-add"><label>Date<input id="grh_date" type="date" max="' + today() + '" value="' + today() + '" onchange="onGovRateDayPicked()"></label>' +
+        '<label>Govt rate (Rs per kg)<input id="grh_rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 300"></label>' +
+        '<button type="button" onclick="saveGovRateFromHistory()">Save</button></div>' +
+        '<p class="form-hint" id="grh_hint"></p>' + list +
+        '<div class="modal-actions" style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px;">' +
+        '<button type="button" class="secondary" onclick="openPartyDiscounts()">' + icon('users', 15) + ' Party discounts</button>' +
+        '<button class="secondary" onclick="closeEdit()">Close</button></div>');
+      onGovRateDayPicked();
+    }
+    function onGovRateDayPicked() {
+      const d = (document.getElementById('grh_date') || {}).value || '';
+      const r = govRateFor(d);
+      const inp = document.getElementById('grh_rate');
+      const hint = document.getElementById('grh_hint');
+      if (inp) inp.value = r === null ? '' : r;
+      if (hint) hint.textContent = !d ? '' : (r === null ? 'No rate saved for ' + dayLong(d) + ' yet.' : dayLong(d) + ' has ' + fmtRatePerKg(r) + '. Saving a different value corrects it.');
+    }
+    function pickGovRateDay(d) {
+      const el = document.getElementById('grh_date');
+      if (el) el.value = d;
+      onGovRateDayPicked();
+      const inp = document.getElementById('grh_rate');
+      if (inp) { inp.focus(); inp.select?.(); }
+    }
+    function saveGovRateFromHistory() {
+      const d = (document.getElementById('grh_date') || {}).value || '';
+      const val = n((document.getElementById('grh_rate') || {}).value);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { showToast('Pick a date.', 'error'); return; }
+      if (d > today()) { showToast('A rate can only be saved for today or a past day.', 'error'); return; }
+      if (!(val > 0)) { showToast('Enter a rate greater than 0.', 'error'); return; }
+      proposeGovRate(d, val, true);
+    }
     window.askGovRate = askGovRate;
     window.saveGovRate = saveGovRate;
+    window.cancelGovRatePlan = cancelGovRatePlan;
+    window.commitGovRatePlan = commitGovRatePlan;
+    window.openGovRateHistory = openGovRateHistory;
+    window.onGovRateDayPicked = onGovRateDayPicked;
+    window.pickGovRateDay = pickGovRateDay;
+    window.saveGovRateFromHistory = saveGovRateFromHistory;
 
     // ── A party's standing discount ────────────────────────────
     function askPartyDiscount(partyId) {
@@ -7145,12 +7460,14 @@ function feedStock(type) {
       if (!p) return;
       const el = document.getElementById('pd_disc');
       const raw = el ? String(el.value).trim() : '';
+      const oldDisc = discountValueOf(p);
       if (raw === '') { delete p.discount; }
       else {
         const v = n(raw);
         if (v < 0) { showToast('A discount cannot be negative.', 'error'); return; }
         p.discount = v;
       }
+      recordDiscountChange(p, oldDisc, discountValueOf(p));
       logActivity('Discount for ' + p.name + ' set to ' + (raw === '' ? 'not agreed' : money(n(raw)) + '/kg'));
       save();
       closeEdit();
@@ -7160,6 +7477,117 @@ function feedStock(type) {
     }
     window.askPartyDiscount = askPartyDiscount;
     window.savePartyDiscount = savePartyDiscount;
+
+    // ── Party discounts list ───────────────────────────────────
+    // Every party, its standing discount, when that last changed and the kg it
+    // bought in the last 30 days. Biggest discount first. A change shows the old
+    // and new value and asks; it applies to sales from now on only, because a
+    // saved sale keeps the rate it was priced at. History is append-only.
+    function partyKgLast30(pid) {
+      const from = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+      const to = today();
+      return sum((state.sales || []).filter(x => x.partyId === pid && String(x.date) >= from && String(x.date) <= to), 'netKg');
+    }
+    function partyDiscountRows(q) {
+      const qq = String(q || '').trim().toLowerCase();
+      return (state.parties || [])
+        .filter(p => !qq || String(p.name || '').toLowerCase().includes(qq))
+        .map(p => ({ p, disc: discountValueOf(p), last: discountLastChanged(p), kg30: partyKgLast30(p.id) }))
+        .sort((a, b) => (b.disc === null ? -1 : b.disc) - (a.disc === null ? -1 : a.disc) || b.kg30 - a.kg30 || String(a.p.name).localeCompare(String(b.p.name)));
+    }
+    function partyDiscountRowsHtml(q) {
+      const rows = partyDiscountRows(q);
+      if (!rows.length) return '<div class="empty">' + (q ? 'No party matches that name.' : 'No parties yet.') + '</div>';
+      return '<div class="pdl-rows">' + rows.map(r =>
+        '<button type="button" class="pdl-row" onclick="openPartyDiscountEdit(\'' + escapeHtml(r.p.id) + '\')">' +
+          '<span class="pdl-name"><strong>' + escapeHtml(r.p.name) + '</strong><small>' +
+            (r.last ? 'Changed ' + escapeHtml(dayLong(r.last.date || String(r.last.at || '').slice(0, 10))) : (r.disc === null ? 'Never set' : 'Set before history was kept')) +
+          '</small></span>' +
+          '<span class="pdl-kg"><small>Last 30 days</small>' + (r.kg30 > 0.005 ? kgFmt(r.kg30) : '<span class="muted-note">none</span>') + '</span>' +
+          '<span class="pdl-disc ' + (r.disc === null ? 'muted-note' : '') + '"><small>Discount</small>' + (r.disc === null ? 'none' : '<strong>' + fmtRatePerKg(r.disc) + '</strong>') + '</span>' +
+        '</button>').join('') + '</div>';
+    }
+    function openPartyDiscounts() {
+      window.__afterGovRate = null;
+      const q = window.__pdlQ || '';
+      openDialog('Party discounts',
+        '<p>Rupees per kg each party buys below the government rate, biggest first. Tap a party to change it. A change applies to sales from now on; sales already saved keep the rate they were priced at.</p>' +
+        '<span class="clearable"><input id="pdl_q" placeholder="Search by name" value="' + escapeHtml(q) + '" oninput="filterPartyDiscounts(this.value)" aria-label="Search parties">' +
+        '<button type="button" class="clear-x" tabindex="-1" aria-label="Clear search" onclick="filterPartyDiscounts(\'\');document.getElementById(\'pdl_q\').value=\'\'">' + icon('close', 15) + '</button></span>' +
+        '<div id="pdl_list">' + partyDiscountRowsHtml(q) + '</div>' +
+        '<div class="modal-actions" style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px;">' +
+        '<button type="button" class="secondary" onclick="openGovRateHistory()">' + icon('calendar', 15) + ' Govt rate history</button>' +
+        '<button class="secondary" onclick="closeEdit()">Close</button></div>');
+    }
+    function filterPartyDiscounts(q) {
+      window.__pdlQ = q;
+      const box = document.getElementById('pdl_list');
+      if (box) box.innerHTML = partyDiscountRowsHtml(q);
+    }
+    function openPartyDiscountEdit(pid) {
+      const p = byId(state.parties, pid);
+      if (!p) { openPartyDiscounts(); return; }
+      const cur = discountValueOf(p);
+      const last = discountLastChanged(p);
+      const log = (Array.isArray(p.discountLog) ? p.discountLog : []).slice().reverse();
+      const hist = log.length
+        ? '<div class="table-wrap"><table class="list-table keep-table pdl-hist"><thead><tr><th>Date</th><th class="num">Old</th><th class="num">New</th></tr></thead><tbody>' +
+          log.map(e => '<tr><td>' + escapeHtml(dayLong(e.date || String(e.at || '').slice(0, 10))) + '</td><td class="num">' + escapeHtml(discountText(e.old)) +
+            '</td><td class="num"><strong>' + escapeHtml(discountText(e.new)) + '</strong></td></tr>').join('') + '</tbody></table></div>'
+        : '<p class="muted-note">No changes recorded yet.' + (cur !== null ? ' The current discount was set before history was kept.' : '') + '</p>';
+      openDialog('Discount · ' + p.name,
+        '<div class="pdl-now"><span>Current discount</span><strong>' + escapeHtml(discountText(cur)) + '</strong>' +
+        '<small>' + (last ? 'Last changed ' + escapeHtml(dayLong(last.date || String(last.at || '').slice(0, 10))) : (cur === null ? 'Never set' : 'Set before history was kept')) +
+        ' · ' + (partyKgLast30(pid) > 0.005 ? kgFmt(partyKgLast30(pid)) : 'no kg') + ' in the last 30 days</small></div>' +
+        '<label>New discount (Rs per kg below the govt rate)<input id="pdl_new" type="number" min="0" step="0.01" inputmode="decimal" value="' + (cur === null ? '' : cur) + '" placeholder="Blank = none agreed"></label>' +
+        '<div id="pdl_confirm"></div>' +
+        '<div class="modal-actions" id="pdl_actions" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px;">' +
+        '<button type="button" class="secondary" onclick="openPartyDiscounts()">Back</button>' +
+        '<button type="button" onclick="reviewPartyDiscount(\'' + escapeHtml(pid) + '\')">Review change</button></div>' +
+        '<h4 class="pdl-hist-h">History</h4>' + hist);
+      setTimeout(() => { const i = document.getElementById('pdl_new'); if (i) i.focus(); }, 60);
+    }
+    function reviewPartyDiscount(pid) {
+      const p = byId(state.parties, pid);
+      if (!p) return;
+      const raw = String((document.getElementById('pdl_new') || {}).value || '').trim();
+      if (raw !== '' && !(n(raw) >= 0 && isFinite(Number(raw)))) { showToast('A discount cannot be negative.', 'error'); return; }
+      const oldV = discountValueOf(p);
+      const newV = raw === '' ? null : n(raw);
+      if (oldV === newV) { showToast('That is the current discount: nothing to change.', 'error'); return; }
+      window.__pdlNew = { pid, newV };
+      const saved = (state.sales || []).filter(x => x.partyId === pid && !isPendingSale(x)).length;
+      const pend = pendingSales(pid).length;
+      const box = document.getElementById('pdl_confirm');
+      const acts = document.getElementById('pdl_actions');
+      if (box) box.innerHTML = '<div class="alert warn pdl-confirm"><strong>Change ' + escapeHtml(p.name) + '’s discount?</strong>' +
+        '<p class="pdl-oldnew"><span>Old <strong>' + escapeHtml(discountText(oldV)) + '</strong></span> → <span>New <strong>' + escapeHtml(discountText(newV)) + '</strong></span></p>' +
+        '<p>Applies to sales from now on. ' + (saved ? saved + ' sale' + (saved === 1 ? '' : 's') + ' already saved keep' + (saved === 1 ? 's its rate.' : ' their rates.') : '') +
+        (pend ? ' ' + pend + ' pending-rate sale' + (pend === 1 ? '' : 's') + ': you will be asked before ' + (pend === 1 ? 'it is' : 'they are') + ' priced.' : '') + '</p></div>';
+      if (acts) acts.innerHTML = '<button type="button" class="secondary" onclick="openPartyDiscountEdit(\'' + escapeHtml(pid) + '\')">Cancel</button>' +
+        '<button type="button" onclick="confirmPartyDiscount()">Confirm change</button>';
+    }
+    function confirmPartyDiscount() {
+      const plan = window.__pdlNew;
+      window.__pdlNew = null;
+      if (!plan) return;
+      const p = byId(state.parties, plan.pid);
+      if (!p) return;
+      const oldV = discountValueOf(p);
+      if (plan.newV === null) delete p.discount; else p.discount = plan.newV;
+      recordDiscountChange(p, oldV, plan.newV);
+      logActivity('Discount for ' + p.name + ' changed from ' + discountText(oldV) + ' to ' + discountText(plan.newV));
+      save();
+      showToast('Discount for ' + p.name + ' saved', 'success');
+      // Pending-rate sales: the existing "ask before filling" offer, never silent.
+      if (plan.newV !== null && pendingSales(plan.pid).length) { closeEdit(); offerPendingRates(plan.pid); return; }
+      openPartyDiscountEdit(plan.pid);
+    }
+    window.openPartyDiscounts = openPartyDiscounts;
+    window.filterPartyDiscounts = filterPartyDiscounts;
+    window.openPartyDiscountEdit = openPartyDiscountEdit;
+    window.reviewPartyDiscount = reviewPartyDiscount;
+    window.confirmPartyDiscount = confirmPartyDiscount;
 
     // ── Offering to price a party's pending sales ──────────────
     // Never silent. Each sale is listed with its date and kg and the rate that
@@ -7434,7 +7862,7 @@ function feedStock(type) {
       const total = partyTotal(rows);
       return `<div class="pl-head">
           <div><span class="pl-cap">${label}</span><strong class="pl-total ${tab === 'suppliers' ? 'bad' : (total < -0.009 ? 'bad' : 'good')}">${money(total)}</strong></div>
-          <span class="muted-note">${rows.length} ${rows.length === 1 ? 'account' : 'accounts'}</span>
+          <span class="pl-head-r"><span class="muted-note">${rows.length} ${rows.length === 1 ? 'account' : 'accounts'}</span>${tab === 'buyers' ? `<button type="button" class="secondary pt-disc" onclick="openPartyDiscounts()">${icon('tag', 15)}Discounts</button>` : ''}</span>
         </div>
         <span class="clearable">
           <input placeholder="Search by name" value="${escapeHtml(String(window.__partyQ || ''))}" oninput="setPartySearch(this.value)" aria-label="Search accounts">
@@ -7610,6 +8038,7 @@ function feedStock(type) {
         if (String(p.discount || '').trim() === '') delete p.discount; else p.discount = n(p.discount);
         if (!p.name) { alert('Party name required.'); return; }
         if (state.parties.some(x => nameKey(x.name) === nameKey(p.name))) { showToast('Party with this name already exists', 'error'); return; }
+        if (discountValueOf(p) !== null) recordDiscountChange(p, null, discountValueOf(p));
         state.parties.push(p);
         logActivity('Party added: ' + p.name);
         closeEdit(); save();
@@ -9435,7 +9864,10 @@ const REPORT_GROUPS = [
       body:()=>partyBaqayaAging()+panelActions('printBaqayaAging()','whatsappBaqayaAging()') },
     { id:'supplierBalances', title:'Supplier Balances', scroll:true,
       sub:()=>money(supplierBalances().reduce((t,x)=>t+Math.max(0,x.balance),0))+' adaigi',
-      body:()=>supplierBalancesReport() }
+      body:()=>supplierBalancesReport() },
+    { id:'ratesDiscounts', title:'Rates and discounts', scroll:true,
+      sub:()=>{ const d=rdData(rdFlockId()); return rdSigned(d.total.disc)+' below the govt rate'; },
+      body:()=>ratesDiscountsReport() }
   ]},
   { id:'statements', label:'Statements', icon:'statement', items:[
     { id:'partyStatement', title:'Party Statement', sub:()=>`${state.parties.length} parties`, body:()=>partyStatementReport() },
@@ -9508,7 +9940,7 @@ function jumpToReport(pid) {
 // and the housekeeping.
 const REPORT_CHIP_GROUPS = [
   ['Flock',      ['flockReport', 'flockSpending', 'holdOrSell', 'analytics']],
-  ['Money',      ['baqayaAging', 'supplierBalances', 'cashHistory', 'generalExpenses']],
+  ['Money',      ['baqayaAging', 'supplierBalances', 'cashHistory', 'generalExpenses', 'ratesDiscounts']],
   ['Statements', ['partyStatement', 'supplierStatement', 'personalStatement', 'personalAccounts']],
   ['System',     ['activityLog', 'recycleBin', 'systemHealth']]
 ];
@@ -9605,6 +10037,143 @@ function whatsappSupplierBalances(){
   let msg=`*Al Qasim Poultry Farm*\n\n*Supplier Balances*\n\nDate: ${today()}\n*Total Adaigi:* ${money(owed)}\n`;
   if(rows.length){ msg+=`\n*Suppliers:*\n`; rows.slice(0,15).forEach(x=>{ const v=supplierBalanceView(x.balance); msg+=`• ${x.supplier.name} · ${v.owes?'owes you ':''}${v.amount}\n`; }); }
   else msg+=`\nNo supplier balances.\n`;
+  shareWhatsApp(msg);
+}
+// ── Rates and discounts ────────────────────────────────────────
+// Read only: nothing here writes a record or feeds a balance. For each party,
+// what it paid against the government rate of each sale's OWN date.
+// Discount given = sum over priced sales of (govt rate that day − rate charged) × kg.
+// A sale on a day with no saved government rate is never guessed: it is left
+// out of the comparison and listed on its own. Pending-rate sales have no rate
+// charged yet, so they are counted apart as well.
+function rdFlockId(){
+  const v = window.__rdFlock || '';
+  return v && byId(state.flocks, v) ? v : '';
+}
+function setRdFlock(v){ window.__rdFlock = v || ''; window.__rdOpen = ''; renderReports(); }
+function toggleRdParty(pid){ window.__rdOpen = window.__rdOpen === pid ? '' : pid; renderReports(); }
+function rdData(fid){
+  const sales = (state.sales || []).filter(x => !fid || x.flockId === fid);
+  const by = {};
+  const get = pid => by[pid] || (by[pid] = { pid, name: partyName(pid) || 'Unknown party', kg: 0, kgCmp: 0, paidVal: 0, govVal: 0,
+    disc: 0, pendKg: 0, pendN: 0, rows: [], noGovt: [] });
+  (state.parties || []).forEach(p => get(p.id));
+  sales.forEach(x => {
+    const r = get(x.partyId);
+    const kg = n(x.netKg);
+    if (isPendingSale(x)) { r.pendKg += kg; r.pendN++; return; }
+    const rate = n(x.rate), g = govRateFor(x.date);
+    const row = { id: x.id, date: String(x.date || ''), kg, rate, govt: g, diff: g === null ? null : g - rate,
+      disc: g === null ? null : (g - rate) * kg, negotiated: !!x.rateOverride, partyId: x.partyId };
+    r.kg += kg;
+    r.rows.push(row);
+    if (g === null) { r.noGovt.push(row); return; }
+    r.kgCmp += kg; r.paidVal += rate * kg; r.govVal += g * kg; r.disc += (g - rate) * kg;
+  });
+  const parties = Object.values(by).map(r => {
+    r.rows.sort((a, b) => b.date.localeCompare(a.date));
+    r.avgPaid = safeDiv(r.paidVal, r.kgCmp);
+    r.avgGovt = safeDiv(r.govVal, r.kgCmp);
+    r.standing = discountValueOf(byId(state.parties, r.pid));
+    return r;
+  }).sort((a, b) => b.disc - a.disc || b.kg - a.kg || String(a.name).localeCompare(String(b.name)));
+  const t = parties.reduce((a, r) => { a.kg += r.kg; a.kgCmp += r.kgCmp; a.paidVal += r.paidVal; a.govVal += r.govVal; a.disc += r.disc;
+    a.pendKg += r.pendKg; a.pendN += r.pendN; return a; }, { kg: 0, kgCmp: 0, paidVal: 0, govVal: 0, disc: 0, pendKg: 0, pendN: 0 });
+  t.avgPaid = safeDiv(t.paidVal, t.kgCmp);
+  t.avgGovt = safeDiv(t.govVal, t.kgCmp);
+  const noGovt = parties.flatMap(r => r.noGovt).sort((a, b) => b.date.localeCompare(a.date));
+  return { fid, parties, total: t, noGovt };
+}
+function rdFlockLabel(fid){ const f = byId(state.flocks, fid); return f ? 'Flock ' + f.number : 'All flocks'; }
+function rdRate(v){ return v === null || v === undefined ? '–' : moneyRate(v); }
+function rdSigned(v){ return Math.abs(v) <= 0.005 ? money(0) : (v < 0 ? '−' : '') + money(Math.abs(v)); }
+function ratesDiscountsReport(){
+  const fid = rdFlockId();
+  const d = rdData(fid);
+  const open = window.__rdOpen || '';
+  const flockOpts = '<option value="">All flocks</option>' + [...state.flocks].sort((a, b) => n(b.number) - n(a.number))
+    .map(f => `<option value="${escapeHtml(f.id)}" ${fid === f.id ? 'selected' : ''}>Flock ${escapeHtml(String(f.number))}${flockOptionSuffix(f)}</option>`).join('');
+  const bar = `<div class="rd-bar"><label>Flock<select onchange="setRdFlock(this.value)" aria-label="Flock">${flockOpts}</select></label>
+    <button type="button" class="secondary" onclick="openPartyDiscounts()">${icon('tag', 15)}Party discounts</button></div>`;
+  const t = d.total;
+  const lead = leadFigures([
+    { label: 'Discount given', value: rdSigned(t.disc), lead: true, tone: t.disc > 0.005 ? 'amber' : '',
+      sub: 'below the govt rate, ' + rdFlockLabel(fid).toLowerCase() },
+    { label: 'Kg sold', value: kgFmt(t.kg), sub: t.kgCmp + 0.005 < t.kg ? kgFmt(t.kgCmp) + ' on days with a govt rate' : 'all on days with a govt rate' },
+    { label: 'Average paid', value: rdRate(t.avgPaid), sub: 'govt ' + rdRate(t.avgGovt) + ' on the same days' },
+    d.noGovt.length ? { label: 'No govt rate that day', value: String(d.noGovt.length), tone: 'amber', sub: 'sale' + (d.noGovt.length === 1 ? '' : 's') + ', listed below' } : null
+  ]);
+  const rows = d.parties.filter(r => r.kg > 0.005 || r.pendN || r.standing !== null);
+  const detail = r => `<tr class="rd-detail"><td colspan="6"><div class="table-wrap"><table class="list-table keep-table rd-sales">
+      <thead><tr><th>Date</th><th class="num">Kg</th><th class="num">Govt that day</th><th class="num">Charged</th><th class="num">Below govt</th><th class="num">Rs</th></tr></thead><tbody>
+      ${r.rows.length ? r.rows.map(x => `<tr><td>${escapeHtml(dayLong(x.date))}${x.negotiated ? ' <span class="pill">negotiated</span>' : ''}</td><td class="num">${kgFmt(x.kg)}</td>
+        <td class="num">${x.govt === null ? '<span class="amber">no rate saved</span>' : moneyRate(x.govt)}</td><td class="num">${moneyRate(x.rate)}</td>
+        <td class="num">${x.diff === null ? '–' : (x.diff < -0.005 ? '−' : '') + moneyRate(Math.abs(x.diff))}</td>
+        <td class="num">${x.disc === null ? '–' : rdSigned(x.disc)}</td></tr>`).join('') : '<tr><td colspan="6" class="muted-note">No priced sales.</td></tr>'}
+      ${r.pendN ? `<tr><td colspan="6" class="muted-note">${r.pendN} pending-rate sale${r.pendN === 1 ? '' : 's'} (${kgFmt(r.pendKg)}) not priced yet.</td></tr>` : ''}
+      </tbody></table></div></td></tr>`;
+  const table = rows.length ? `<div class="table-wrap rd-desk"><table class="rd-table">
+    <thead><tr><th>Party</th><th class="num">Discount now</th><th class="num">Kg sold</th><th class="num">Avg paid</th><th class="num">Avg govt</th><th class="num">Discount given</th></tr></thead><tbody>
+    <tr class="total-row"><td><strong>Farm total</strong></td><td></td><td class="num">${kgFmt(t.kg)}</td><td class="num">${rdRate(t.avgPaid)}</td><td class="num">${rdRate(t.avgGovt)}</td><td class="num"><strong>${rdSigned(t.disc)}</strong></td></tr>
+    ${rows.map(r => `<tr class="rd-row${open === r.pid ? ' on' : ''}" onclick="toggleRdParty('${escapeHtml(r.pid)}')">
+      <td><button type="button" class="link-btn rd-name" aria-expanded="${open === r.pid}">${escapeHtml(r.name)}</button>${r.noGovt.length ? `<small class="td-sub amber">${r.noGovt.length} with no govt rate</small>` : ''}</td>
+      <td class="num">${r.standing === null ? '<span class="muted-note">none</span>' : moneyRate(r.standing)}</td>
+      <td class="num">${r.kg > 0.005 ? kgFmt(r.kg) : '–'}</td>
+      <td class="num">${rdRate(r.avgPaid)}</td><td class="num">${rdRate(r.avgGovt)}</td>
+      <td class="num"><strong>${r.kgCmp > 0.005 ? rdSigned(r.disc) : '–'}</strong></td></tr>${open === r.pid ? detail(r) : ''}`).join('')}
+    </tbody></table></div>` : '<div class="empty">No sales ' + (fid ? 'for ' + escapeHtml(rdFlockLabel(fid)) : 'yet') + '.</div>';
+  // A phone gets the same figures as cards: six columns do not fit 390px.
+  const cardDetail = r => `<div class="rd-c-detail">${r.rows.length ? r.rows.map(x => `<div class="rd-c-sale">
+      <span class="rd-c-top"><span>${escapeHtml(dayLong(x.date))} · ${kgFmt(x.kg)}${x.negotiated ? ' · negotiated' : ''}</span><strong>${x.disc === null ? '–' : rdSigned(x.disc)}</strong></span>
+      <span class="rd-c-sub">${x.govt === null ? '<span class="amber">No govt rate saved</span>' : 'Govt ' + moneyRate(x.govt)} · charged ${moneyRate(x.rate)}${x.diff === null ? '' : ' · below ' + (x.diff < -0.005 ? '−' : '') + moneyRate(Math.abs(x.diff))}</span>
+    </div>`).join('') : '<p class="muted-note">No priced sales.</p>'}
+    ${r.pendN ? `<p class="muted-note">${r.pendN} pending-rate sale${r.pendN === 1 ? '' : 's'} (${kgFmt(r.pendKg)}) not priced yet.</p>` : ''}</div>`;
+  const cards = rows.length ? `<div class="rd-cards">
+    <div class="rd-card total"><span class="rd-c-top"><strong>Farm total</strong><strong>${rdSigned(t.disc)}</strong></span>
+      <span class="rd-c-sub">${kgFmt(t.kg)} · paid ${rdRate(t.avgPaid)} vs govt ${rdRate(t.avgGovt)}</span></div>
+    ${rows.map(r => `<button type="button" class="rd-card${open === r.pid ? ' on' : ''}" onclick="toggleRdParty('${escapeHtml(r.pid)}')" aria-expanded="${open === r.pid}">
+      <span class="rd-c-top"><strong>${escapeHtml(r.name)}</strong><strong>${r.kgCmp > 0.005 ? rdSigned(r.disc) : '–'}</strong></span>
+      <span class="rd-c-sub">Discount now ${r.standing === null ? 'none' : moneyRate(r.standing)} · ${r.kg > 0.005 ? kgFmt(r.kg) : 'no kg'}</span>
+      <span class="rd-c-sub">Paid ${rdRate(r.avgPaid)} vs govt ${rdRate(r.avgGovt)}${r.noGovt.length ? ' · <span class="amber">' + r.noGovt.length + ' with no govt rate</span>' : ''}</span>
+    </button>${open === r.pid ? cardDetail(r) : ''}`).join('')}</div>` : '';
+  const none = d.noGovt.length ? `<h4 class="rd-h">Sales on days with no saved govt rate</h4>
+    <p class="rpt-note">Not counted in the discount above: the govt rate for these days was never saved, and it is not guessed. Add it in the govt rate history to include them.</p>
+    <div class="table-wrap"><table class="list-table keep-table"><thead><tr><th>Date</th><th>Party</th><th class="num">Kg</th><th class="num">Charged</th></tr></thead><tbody>
+    ${d.noGovt.map(x => `<tr><td>${escapeHtml(dayLong(x.date))}</td><td>${escapeHtml(partyName(x.partyId) || 'Unknown party')}</td><td class="num">${kgFmt(x.kg)}</td><td class="num">${moneyRate(x.rate)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p><button type="button" class="secondary" onclick="openGovRateHistory()">${icon('calendar', 15)}Govt rate history</button></p>` : '';
+  const pend = t.pendN ? `<p class="rpt-note">${t.pendN} pending-rate sale${t.pendN === 1 ? '' : 's'} (${kgFmt(t.pendKg)}) have no rate charged yet and are left out.</p>` : '';
+  return bar + lead + '<p class="rpt-note">Tap a party to see each sale. Average rates are weighted by kg, over sales on days with a saved govt rate.</p>' +
+    table + cards + pend + none + panelActions('printRatesDiscounts()', 'whatsappRatesDiscounts()');
+}
+function printRatesDiscounts(){
+  const fid = rdFlockId();
+  const d = rdData(fid), t = d.total;
+  const rows = d.parties.filter(r => r.kg > 0.005 || r.pendN || r.standing !== null);
+  const body = `
+    <div class="rpt-section"><h4>Rates and Discounts · ${escapeHtml(rdFlockLabel(fid))}</h4>
+    <table>
+      <thead><tr><th>Party</th><th class="num">Discount now</th><th class="num">Kg sold</th><th class="num">Avg paid</th><th class="num">Avg govt</th><th class="num">Discount given</th></tr></thead>
+      <tbody>
+      <tr class="total-row"><td>FARM TOTAL</td><td></td><td class="num">${kgFmt(t.kg)}</td><td class="num">${rdRate(t.avgPaid)}</td><td class="num">${rdRate(t.avgGovt)}</td><td class="num">${rdSigned(t.disc)}</td></tr>
+      ${rows.length ? rows.map(r => `<tr><td>${escapeHtml(r.name)}</td><td class="num">${r.standing === null ? 'none' : moneyRate(r.standing)}</td><td class="num">${kgFmt(r.kg)}</td><td class="num">${rdRate(r.avgPaid)}</td><td class="num">${rdRate(r.avgGovt)}</td><td class="num">${r.kgCmp > 0.005 ? rdSigned(r.disc) : '–'}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">No sales.</td></tr>'}
+      </tbody>
+    </table></div>
+    ${d.noGovt.length ? `<div class="rpt-section"><h4>Sales on days with no saved govt rate (not counted)</h4><table>
+      <thead><tr><th>Date</th><th>Party</th><th class="num">Kg</th><th class="num">Charged</th></tr></thead><tbody>
+      ${d.noGovt.map(x => `<tr><td>${escapeHtml(dayLong(x.date))}</td><td>${escapeHtml(partyName(x.partyId) || 'Unknown party')}</td><td class="num">${kgFmt(x.kg)}</td><td class="num">${moneyRate(x.rate)}</td></tr>`).join('')}
+      </tbody></table></div>` : ''}
+    ${t.pendN ? `<p>${t.pendN} pending-rate sale(s), ${kgFmt(t.pendKg)}, have no rate yet and are left out.</p>` : ''}`;
+  openPrintWindow('Rates and Discounts', body, { subject: rdFlockLabel(fid), outstanding: t.disc, outLabel: 'Discount given', outClass: 'amber' });
+}
+function whatsappRatesDiscounts(){
+  const fid = rdFlockId();
+  const d = rdData(fid), t = d.total;
+  let msg = `*Al Qasim Poultry Farm*\n\n*Rates and Discounts* · ${rdFlockLabel(fid)}\n\nDate: ${today()}\n*Discount given:* ${rdSigned(t.disc)}\nKg sold: ${kgFmt(t.kg)}\nAverage paid ${rdRate(t.avgPaid)} vs govt ${rdRate(t.avgGovt)}\n`;
+  const rows = d.parties.filter(r => r.kg > 0.005);
+  if (rows.length) { msg += `\n*Parties:*\n`; rows.slice(0, 15).forEach(r => { msg += `• ${r.name} · ${kgFmt(r.kg)} · discount ${r.kgCmp > 0.005 ? rdSigned(r.disc) : 'n/a'}${r.standing === null ? '' : ' (now ' + moneyRate(r.standing) + '/kg)'}\n`; }); }
+  else msg += `\nNo sales.\n`;
+  if (d.noGovt.length) msg += `\n${d.noGovt.length} sale(s) on days with no saved govt rate, not counted.\n`;
   shareWhatsApp(msg);
 }
 // ── General Expenses (farm-wide, no flock) ─────────────────────
@@ -11202,7 +11771,9 @@ function wireSettingsForms(tab) {
         // Blank keeps meaning "not agreed yet", which is not zero.
         const discRaw = String((document.getElementById('ep_discount') || {}).value || '').trim();
         const hadDiscount = hasPartyDiscount(itemId);
+        const oldDisc = discountValueOf(p);
         if (discRaw === '') delete p.discount; else p.discount = n(discRaw);
+        recordDiscountChange(p, oldDisc, discountValueOf(p));
         logEdit('Party', name, before, {name:p.name,phone:p.phone,area:p.area,notes:p.notes,discount:p.discount}); save(); closeEdit();
         // A discount agreed for the first time may make this party's pending
         // sales priceable. Offer, with the dates and kg; never apply silently.
@@ -11241,6 +11812,7 @@ function wireSettingsForms(tab) {
             <label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Date<input id="es2_date" type="date" value="${s.date||''}"></label>
             <label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;">Party<select id="es2_party">${optionRows(state.parties, s.partyId)}</select></label>
           </div>
+          <div id="es2_rateNote" class="rate-working hidden"></div>
           <label style="${FLD}">Flock<select id="es2_flock" onchange="previewEditSale()">${flockOptionRows(s.flockId)}</select></label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <label style="${FLD}">Empty van weight kg <span class="opt-tag">optional</span><input id="es2_empty" type="number" min="0" step="0.01" value="${mode==='van'?(s.emptyWeight??''):''}" oninput="syncSaleWeights('editSale')" placeholder="Leave blank if not weighed"></label>
@@ -11286,6 +11858,30 @@ function wireSettingsForms(tab) {
         // The live-bird ceiling only applies to a real flock; General carries no bird count.
         const available = isGeneralFlockId(newFlockId) ? Infinity : liveBirdsExcluding(newFlockId, s.id);
         if (soldBirds > available) { alert(`Birds sold (${soldBirds}) cannot exceed live birds (${available}) for this flock.`); return; }
+        // A new date means the new date's government rate. Nothing is re-priced
+        // without the user seeing the old rate, the new one and the difference.
+        const plan = editSaleRatePlan(s);
+        let newDayRate = null;
+        if (plan && Math.abs(rate - n(s.rate)) <= 0.009 && plan.ask) {
+          alert('Govt rate on ' + dayLong(plan.date) + '?\n\nNo government rate is saved for ' + dayLong(plan.date) + '. Type it in the box under the date, so this sale is priced at that day\'s rate.');
+          document.getElementById('es2_dayRate')?.focus();
+          return;
+        }
+        if (plan && plan.proposed !== null && Math.abs(rate - plan.proposed) <= 0.009 && Math.abs(plan.proposed - n(s.rate)) > 0.009) {
+          const oldT = n(s.total), d2 = total - oldT;
+          if (!confirm('Move this sale to ' + dayLong(plan.date) + ' and re-price it at that day\'s rate?\n\n' +
+              partyName(document.getElementById('es2_party').value) + ' · ' + kgFmt(netKg) + '\n' +
+              'Govt rate on ' + dayLong(plan.date) + ': ' + fmtRatePerKg(plan.govt) + (plan.typed ? ' (new, saved with this change)' : '') + '\n' +
+              'Old rate ' + fmtRatePerKg(n(s.rate)) + '  →  new rate ' + fmtRatePerKg(plan.proposed) + '\n' +
+              'Difference ' + (d2 >= 0 ? '+' : '−') + money(Math.abs(d2)) + ' (' + money(oldT) + ' → ' + money(total) + ')\n\n' +
+              'Cancel changes nothing.')) return;
+        }
+        // The day's rate typed in the form is a fact in its own right: saved with this change.
+        if (plan && plan.typed) newDayRate = plan.govt;
+        if (newDayRate !== null && govRateFor(plan.date) === null) {
+          setGovRate(plan.date, newDayRate);
+          logActivity('Government rate for ' + plan.date + ' set to ' + fmtRatePerKg(newDayRate) + ' (entered while moving a sale)');
+        }
         const before = { date:s.date, partyId:s.partyId, flockId:s.flockId, emptyWeight:s.emptyWeight, loadedWeight:s.loadedWeight, rate:s.rate, netKg:s.netKg, total:s.total, paid:s.paid, soldBirds:s.soldBirds, saleType:saleBucketOf(s), saleEntryMode:saleStoredMode(s) };
         s.date = editedDate('es2_date', s.date);
         s.partyId = document.getElementById('es2_party').value;
@@ -11302,7 +11898,97 @@ function wireSettingsForms(tab) {
       });
       // Lock or unlock Total KG to match how this sale was entered, then draw the preview.
       setTimeout(() => syncSaleWeights('editSale'), 50);
+      // A new date brings the new date's government rate with it.
+      window.__es2SaleId = s.id;
+      const dEl = document.getElementById('es2_date');
+      if (dEl) { dEl.addEventListener('change', onEditSaleDateChange); dEl.addEventListener('input', onEditSaleDateChange); }
     }
+    // What moving this sale to the date now in the edit form would do to its
+    // rate. null when the date is unchanged or the sale is not standard-priced.
+    // The sale keeps the discount it was priced with (old day's govt rate minus
+    // its rate); only when its old day has no saved rate is the party's current
+    // discount used.
+    function editSaleRatePlan(s) {
+      if (!s) return null;
+      const newDate = (document.getElementById('es2_date') || {}).value || s.date;
+      if (String(newDate) === String(s.date) || isPendingSale(s)) return null;
+      if (s.rateOverride) return { date: newDate, negotiated: true, proposed: null };
+      const partyId = (document.getElementById('es2_party') || {}).value || s.partyId;
+      const govOld = govRateFor(s.date);
+      const disc = govOld !== null ? round2(govOld - n(s.rate)) : (hasPartyDiscount(partyId) ? partyDiscount(partyId) : null);
+      let govt = govRateFor(newDate), typed = false;
+      if (govt === null) {
+        const t = n((document.getElementById('es2_dayRate') || {}).value);
+        if (t > 0) { govt = t; typed = true; }
+      }
+      if (govt === null) return { date: newDate, ask: true, disc, proposed: null };
+      if (disc === null) return { date: newDate, govt, typed, noDisc: true, proposed: null };
+      return { date: newDate, govt, typed, disc, proposed: round2(govt - disc) };
+    }
+    function onEditSaleDateChange() {
+      const s = byId(state.sales, window.__es2SaleId);
+      const box = document.getElementById('es2_rateNote');
+      const rateEl = document.getElementById('es2_rate');
+      if (!s || !box || !rateEl) return;
+      const newDate = (document.getElementById('es2_date') || {}).value || '';
+      const keepTyped = window.__es2AskDate === newDate ? ((document.getElementById('es2_dayRate') || {}).value || '') : '';
+      window.__es2AskDate = newDate;
+      const plan = editSaleRatePlan(s);
+      if (!plan) {
+        box.className = 'rate-working hidden'; box.innerHTML = '';
+        if (window.__es2AutoRate !== undefined && Math.abs(n(rateEl.value) - window.__es2AutoRate) <= 0.009) rateEl.value = s.rate || 0;
+        window.__es2AutoRate = undefined;
+        previewEditSale();
+        return;
+      }
+      const dl = escapeHtml(dayLong(plan.date));
+      if (plan.negotiated) {
+        box.className = 'rate-working over';
+        box.innerHTML = icon('pencil', 14) + ' <span>Negotiated rate: moving it to ' + dl + ' does not re-price it.</span>';
+        return;
+      }
+      if (govRateFor(plan.date) === null) {
+        box.className = 'rate-working warn';
+        box.innerHTML = icon('warn', 14) + ' <span><strong>Govt rate on ' + dl + '?</strong> No rate is saved for that day yet. Type it here; it is saved for ' + dl + ' when you save this change.' +
+          '<span class="day-rate-ask"><input id="es2_dayRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Rs per kg" value="' + escapeHtml(String(keepTyped)) +
+          '" oninput="onEditSaleDayRateTyped()" aria-label="Govt rate on ' + dl + '"></span><span id="es2_dayRateNote" class="day-rate-note"></span></span>';
+        onEditSaleDayRateTyped();
+        return;
+      }
+      showEditSalePlan(plan, box, rateEl, s);
+    }
+    // Typing the new day's rate only redraws the working, not the input, so
+    // the cursor stays where it is.
+    function onEditSaleDayRateTyped() {
+      const s = byId(state.sales, window.__es2SaleId);
+      const rateEl = document.getElementById('es2_rate');
+      const note = document.getElementById('es2_dayRateNote');
+      if (!s || !rateEl || !note) return;
+      const plan = editSaleRatePlan(s);
+      if (!plan || plan.ask) {
+        note.innerHTML = '';
+        if (window.__es2AutoRate !== undefined) { rateEl.value = s.rate || 0; window.__es2AutoRate = undefined; }
+        previewEditSale();
+        return;
+      }
+      note.innerHTML = editSalePlanText(plan, s);
+      if (plan.proposed !== null) { rateEl.value = plan.proposed; window.__es2AutoRate = plan.proposed; }
+      previewEditSale();
+    }
+    function editSalePlanText(plan, s) {
+      if (plan.noDisc) return 'Govt <strong>' + fmtRatePerKg(plan.govt) + '</strong>, but no discount is agreed for this party and its old day had no saved rate, so its rate is left as it is. Change it by hand if needed.';
+      const d = plan.proposed - n(s.rate);
+      return 'Govt <strong>' + fmtRatePerKg(plan.govt) + '</strong> − <strong>' + moneyRate(plan.disc) + '</strong> = <strong>' + fmtRatePerKg(plan.proposed) + '</strong>' +
+        ' (was ' + fmtRatePerKg(n(s.rate)) + ', ' + (Math.abs(d) <= 0.009 ? 'no change' : (d > 0 ? '+' : '−') + moneyRate(Math.abs(d)) + '/kg') + '). You are asked before it is saved.';
+    }
+    function showEditSalePlan(plan, box, rateEl, s) {
+      box.className = 'rate-working ' + (plan.noDisc ? 'warn' : 'ok');
+      box.innerHTML = icon(plan.noDisc ? 'warn' : 'check', 14) + ' <span><strong>Rate for ' + escapeHtml(dayLong(plan.date)) + '.</strong> ' + editSalePlanText(plan, s) + '</span>';
+      if (plan.proposed !== null) { rateEl.value = plan.proposed; window.__es2AutoRate = plan.proposed; }
+      previewEditSale();
+    }
+    window.onEditSaleDateChange = onEditSaleDateChange;
+    window.onEditSaleDayRateTyped = onEditSaleDayRateTyped;
     // A sale saved before the two modes existed has no saleEntryMode: real van weights
     // mean it was a van-weight sale, anything else opens as a plain total-kg sale.
     function saleStoredMode(s) {
@@ -13162,8 +13848,18 @@ document.addEventListener('change',function(e){
     // The collector no longer sees balances, so the check is made here, against the
     // books as they stand now. A warning only: approving is still allowed.
     const owed = party ? partyOwes(party.id) : 0;
-    const over = x.status === 'waiting' && party && num(x.amount) > owed + 0.009
-      ? `<p class="ci-warn ci-over">More than ${esc(party.name)}'s outstanding balance of ${rs(Math.max(0, owed))}. Check the amount before approving.</p>` : '';
+    // All entries still waiting for this party are added up: two that are each under
+    // the balance can be over it together.
+    const others = x.status === 'waiting' && party ? C.inbox.filter(o => o.status === 'waiting' && o.partyId === x.partyId && o.id !== x.id) : [];
+    const together = num(x.amount) + others.reduce((t, o) => t + num(o.amount), 0);
+    let over = '';
+    if (x.status === 'waiting' && party) {
+      if (num(x.amount) > owed + 0.009) {
+        over = `<p class="ci-warn ci-over">More than ${esc(party.name)}'s outstanding balance of ${rs(Math.max(0, owed))}. Check the amount before approving.</p>`;
+      } else if (together > owed + 0.009) {
+        over = `<p class="ci-warn ci-over">Together with ${others.length} other waiting entr${others.length === 1 ? 'y' : 'ies'} for ${esc(party.name)} (${rs(together)} in all), this is more than ${esc(party.name)}'s outstanding balance of ${rs(Math.max(0, owed))}. Check before approving.</p>`;
+      }
+    }
     const gone = x.status === 'waiting' && !party ? '<p class="ci-warn">This party is no longer in the books. It can only be rejected.</p>' : '';
     const acts = x.status === 'waiting' ? `<div class="ci-acts" id="cia-${esc(x.id)}">
         ${party ? `<button type="button" onclick="__collector.approve('${esc(x.id)}', this)">${icon('check', 16)}Approve</button>` : ''}
