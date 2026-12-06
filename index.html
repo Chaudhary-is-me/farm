@@ -2849,6 +2849,26 @@
       .rd-bar label { flex: 1 1 100%; }
       .rd-bar > button { width: 100%; }
     }
+    /* App lock (2026-12-06): covers everything until the phone's check passes. */
+    body.app-locked { overflow: hidden; }
+    body.app-locked > *:not(#appLockCover) { visibility: hidden; }
+    .applock { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 24px;
+      background: var(--hero); color: #fff; visibility: visible; }
+    .applock-box { width: 100%; max-width: 360px; text-align: center; display: grid; gap: 14px; justify-items: center; }
+    .applock-ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); }
+    .applock h2 { font-size: 22px; font-weight: 800; color: #fff; }
+    .applock p { font-size: 15px; line-height: 1.45; color: rgba(255,255,255,.86); }
+    .applock .applock-go { width: 100%; min-height: 52px; font-size: 17px; font-weight: 800; background: #fff; color: var(--accent-dark); border: 0; box-shadow: none; }
+    .applock .applock-go:hover { background: #eef6f2; color: var(--accent-dark); }
+    .applock .applock-msg { min-height: 20px; font-size: 14px; color: #ffd9b8; }
+    .applock .applock-help { font-size: 14px; }
+    .applock .applock-alt { width: 100%; min-height: 46px; }
+    .applock .applock-pass { display: flex; gap: 8px; width: 100%; }
+    .applock .applock-pass input { flex: 1; min-width: 0; }
+    .applock-warn { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; align-items: center; padding: 12px 14px;
+      background: var(--gold-light); color: var(--gold); border-bottom: 1px solid rgba(var(--gold-rgb), .3); font-size: 14px; line-height: 1.4; }
+    .applock-warn p { flex: 1; min-width: 0; }
+    .applock-warn button { flex: none; }
 </style>
 </head>
 <body>
@@ -3031,7 +3051,10 @@
       // copy for opening with no signal; the Firestore rules are the real lock.
       collectorRole: { store: 'local', key: 'aqpf-collector-role' },
       collectorView: { store: 'local', key: 'aqpf-collector-view' },
-      collectorMine: { store: 'local', key: 'aqpf-collector-mine' }
+      collectorMine: { store: 'local', key: 'aqpf-collector-mine' },
+      // App lock (fingerprint / Face ID / phone PIN): which passkey on THIS device
+      // unlocks which login. { collector: { uid, id, at }, owner: { id, at } }
+      appLock: { store: 'local', key: 'aqpf-applock' }
     };
     function deviceStore(name) {
       const d = DEVICE_KEYS[name];
@@ -3693,6 +3716,7 @@
       wallet:    '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H18a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 17V8.5Z"/><path d="M4 8.5h13"/><circle cx="16.5" cy="13" r="1.2" fill="currentColor" stroke="none"/>',
       chart:     '<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 17v-5M12.5 17V8M17 17v-7"/>',
       statement: '<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/>',
+      lock:      '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>',
       settings:  '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M21 12h-2.2M5.2 12H3M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6M18.4 18.4l-1.6-1.6M7.2 7.2 5.6 5.6"/>',
       cash:      '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 10v4M17.5 10v4"/>',
       inbox:     '<path d="M12 4v9"/><path d="M8.5 9.8 12 13.3l3.5-3.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>',
@@ -10588,6 +10612,11 @@ function settingsGeneral() {
         <button onclick="changePassword()">Change password</button>
       </div>
     </div>
+    <div class="panel"><h3>Lock on this device</h3>
+      <p class="muted-note" style="margin-bottom:10px;">Ask for your fingerprint, Face ID or device PIN when the app opens and after 5 minutes away. Only on this device.</p>
+      <label class="check-row"><input type="checkbox" id="ownerLockToggle" ${window.__appLock && window.__appLock.rec('owner') ? 'checked' : ''} onchange="__appLock.ownerToggle(this)"><span>Lock with fingerprint, Face ID or PIN</span></label>
+      <p class="muted-note" id="ownerLockMsg" role="status" style="margin-top:8px;"></p>
+    </div>
   </div>`;
 }
 function settingsOpening() {
@@ -11543,6 +11572,200 @@ function wireSettingsForms(tab) {
       okEl.style.display = 'block';
     }
     window.changePassword = changePassword;
+
+    // ── App lock: fingerprint, Face ID or the phone's own PIN ──────────
+    // Uses the phone's passkey check (WebAuthn, platform authenticator, user
+    // verification required). The phone itself offers its PIN or pattern when the
+    // fingerprint or face is not accepted. Nothing leaves the phone: we keep only
+    // the passkey's id, and a successful check opens the screen. It is a lock on
+    // this app on this device; the Firestore rules remain the real data lock.
+    //   Usman (collector): set up once after his first sign-in, asked on every
+    //     open and after 5 minutes away. No screen lock on the phone: a warning,
+    //     and he can still work.
+    //   Owner: off unless switched on in Settings > General, per device.
+    (function () {
+      const AWAY_MS = 5 * 60 * 1000;
+      const L = { who: null, role: null, locked: false, hiddenAt: 0, fails: 0, busy: false };
+      window.__appLock = L;
+      const b64u = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const unb64u = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+        const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+      const rnd = k => crypto.getRandomValues(new Uint8Array(k));
+      function all() { try { return JSON.parse(deviceGet('appLock') || '{}') || {}; } catch (e) { return {}; } }
+      function rec(who) { const r = all()[who]; return r && r.id ? r : null; }
+      function setRec(who, v) { const a = all(); if (v) a[who] = v; else delete a[who]; deviceSet('appLock', JSON.stringify(a)); }
+      L.rec = rec;
+      L.forget = who => setRec(who, null);
+
+      L.available = async function () {
+        try {
+          return !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials &&
+            PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable &&
+            await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+        } catch (e) { return false; }
+      };
+      L.register = async function (label) {
+        const cred = await navigator.credentials.create({ publicKey: {
+          challenge: rnd(32),
+          rp: { name: 'Al Qasim Poultry Farm' },
+          user: { id: rnd(16), name: label, displayName: label },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+          attestation: 'none', timeout: 60000 } });
+        if (!cred || !cred.rawId) throw new Error('No passkey was made');
+        return b64u(cred.rawId);
+      };
+      L.verify = async function (id) {
+        const a = await navigator.credentials.get({ publicKey: {
+          challenge: rnd(32),
+          allowCredentials: [{ type: 'public-key', id: unb64u(id), transports: ['internal'] }],
+          userVerification: 'required', timeout: 60000 } });
+        return !!a;
+      };
+
+      // ── The cover ──
+      function cover() {
+        let el = document.getElementById('appLockCover');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'appLockCover';
+          el.className = 'applock';
+          el.setAttribute('role', 'dialog');
+          el.setAttribute('aria-modal', 'true');
+          document.body.appendChild(el);
+        }
+        return el;
+      }
+      function hideCover() {
+        const el = document.getElementById('appLockCover');
+        if (el) el.remove();
+        document.body.classList.remove('app-locked');
+      }
+      function paint(kind, msg) {
+        const el = cover();
+        document.body.classList.add('app-locked');
+        const isColl = L.who === 'collector';
+        const title = kind === 'setup' ? 'Lock this app' : (isColl ? 'Recoveries is locked' : 'Ledger is locked');
+        const text = kind === 'setup'
+          ? 'Use your fingerprint, Face ID or phone PIN to open Recoveries. You set this up once on this phone.'
+          : 'Use your fingerprint, Face ID or phone PIN to open it.';
+        const btn = kind === 'setup' ? 'Set up lock' : 'Unlock';
+        const stuck = kind === 'locked' && L.fails >= 2;
+        el.innerHTML = `<div class="applock-box">
+            <div class="applock-ic">${icon('lock', 30) || ''}</div>
+            <h2>${title}</h2>
+            <p>${text}</p>
+            <button type="button" class="applock-go" id="appLockGo">${btn}</button>
+            <p class="applock-msg" id="appLockMsg" role="alert">${msg ? escapeHtml(msg) : ''}</p>
+            ${kind === 'setup' && isColl ? `<button type="button" class="secondary applock-alt" onclick="__collector.signOut()">Sign out</button>` : ''}
+            ${stuck && isColl ? `<p class="applock-help">Cannot unlock? Sign out, then sign in again with your password.</p><button type="button" class="secondary applock-alt" onclick="__collector.signOut()">Sign out</button>` : ''}
+            ${stuck && !isColl ? `<p class="applock-help">Cannot unlock? Type the app password instead.</p>
+              <div class="applock-pass"><input type="password" id="appLockPass" placeholder="App password" autocomplete="current-password"><button type="button" class="secondary" onclick="__appLock.byPassword()">Open</button></div>` : ''}
+          </div>`;
+        document.getElementById('appLockGo').onclick = kind === 'setup' ? () => L.setup() : () => L.unlock(false);
+      }
+      function errText(e) {
+        const n = e && e.name;
+        if (n === 'NotAllowedError' || n === 'AbortError') return 'Not unlocked. Tap the button to try again.';
+        if (n === 'InvalidStateError') return 'This phone already has a lock for this app. Tap to try again.';
+        return 'The phone could not check it' + (e && e.message ? ' (' + e.message + ')' : '') + '. Tap to try again.';
+      }
+
+      L.setup = async function () {
+        if (L.busy) return; L.busy = true;
+        try {
+          const id = await L.register(L.role ? String(L.role.name || 'Collector') : 'Owner');
+          setRec('collector', { uid: L.role.uid, id, at: new Date().toISOString() });
+          L.locked = false; L.fails = 0; hideCover();
+        } catch (e) { paint('setup', errText(e)); }
+        finally { L.busy = false; }
+      };
+      L.lock = function () {
+        const r = L.who && rec(L.who);
+        if (!r) return;
+        L.locked = true;
+        paint('locked');
+        if (!document.hidden) L.unlock(true);   // ask straight away; some phones want a tap first
+      };
+      L.unlock = async function (auto) {
+        const r = L.who && rec(L.who);
+        if (!r) { L.locked = false; hideCover(); return; }
+        if (L.busy) return; L.busy = true;
+        try {
+          if (await L.verify(r.id)) { L.locked = false; L.fails = 0; hideCover(); }
+        } catch (e) {
+          if (!auto) L.fails++;
+          if (L.locked) paint('locked', auto ? '' : errText(e));
+        } finally { L.busy = false; }
+      };
+      L.byPassword = function () {
+        const inp = document.getElementById('appLockPass');
+        if (!inp) return;
+        if (simpleHash(inp.value) === getCurrentHash()) { L.locked = false; L.fails = 0; hideCover(); }
+        else { inp.value = ''; const m = document.getElementById('appLockMsg'); if (m) m.textContent = 'Wrong password.'; }
+      };
+
+      // A phone with no screen lock cannot lock the app: say so, but let him work.
+      function warnNoLock() {
+        if (document.getElementById('appLockWarn')) return;
+        const w = document.createElement('div');
+        w.id = 'appLockWarn';
+        w.className = 'applock-warn';
+        w.setAttribute('role', 'alert');
+        w.innerHTML = `<p><strong>This phone has no screen lock.</strong> Anyone holding it can open this app. Set a PIN, fingerprint or face lock in the phone's Settings, then open the app again.</p>
+          <button type="button" class="secondary" onclick="this.parentNode.remove()">OK</button>`;
+        const app = document.getElementById('collectorApp');
+        if (app && app.parentNode) app.parentNode.insertBefore(w, app); else document.body.prepend(w);
+      }
+
+      // Usman's login: called once the collector screen is up.
+      L.collector = async function (role) {
+        L.who = 'collector'; L.role = role;
+        const r = rec('collector');
+        if (r && r.uid === role.uid) { if (!L.locked) L.lock(); return; }
+        if (r) setRec('collector', null);       // a different collector signed in on this phone
+        if (await L.available()) paint('setup');
+        else warnNoLock();
+      };
+      // Owner: on start, only when switched on for this device.
+      L.owner = function () {
+        if (L.who === 'collector') return;
+        // Usman's phone, opened again: cover at once from the last role the server
+        // gave, before the collector screen has had time to paint anything.
+        let cached = null;
+        try { cached = JSON.parse(deviceGet('collectorRole') || 'null'); } catch (e) {}
+        const rc = rec('collector');
+        if (cached && rc && cached.uid === rc.uid) { L.who = 'collector'; L.role = cached; L.lock(); return; }
+        L.who = 'owner';
+        if (rec('owner')) L.lock();
+      };
+      L.ownerToggle = async function (box) {
+        const msg = document.getElementById('ownerLockMsg');
+        const say = t => { if (msg) msg.textContent = t; };
+        if (!box.checked) { setRec('owner', null); say('Lock is off on this device.'); return; }
+        box.disabled = true;
+        try {
+          if (!(await L.available())) { box.checked = false; say('This device has no fingerprint, Face ID or PIN lock the app can use.'); return; }
+          const id = await L.register('Owner');
+          setRec('owner', { id, at: new Date().toISOString() });
+          if (L.who !== 'collector') L.who = 'owner';
+          say('Lock is on. The app asks when it opens and after 5 minutes away.');
+        } catch (e) { box.checked = false; say('Lock was not turned on. ' + errText(e).replace(' Tap the button to try again.', '').replace(' Tap to try again.', '')); }
+        finally { box.disabled = false; }
+      };
+
+      // Away for 5 minutes or more: ask again when the app comes back.
+      function away() { if (document.hidden) { L.hiddenAt = Date.now(); return; } back(); }
+      function back() {
+        if (L.hiddenAt && Date.now() - L.hiddenAt >= AWAY_MS && L.who && rec(L.who) && !L.locked) L.lock();
+        L.hiddenAt = 0;
+      }
+      document.addEventListener('visibilitychange', away);
+      window.addEventListener('pagehide', () => { if (!L.hiddenAt) L.hiddenAt = Date.now(); });
+      window.addEventListener('pageshow', e => { if (e.persisted) back(); });
+      L._away = ms => { L.hiddenAt = Date.now() - ms; back(); };   // tests
+    })();
+    window.__appLock.owner();
     const gateInputEl = document.getElementById('gateInput');
     const gateOverlayEl = document.getElementById('gateOverlay');
     if (gateInputEl) gateInputEl.addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
@@ -12969,6 +13192,7 @@ document.addEventListener('change',function(e){
       setInterval(() => { if (navigator.onLine) C.pump(); }, 20000);
     }
     refreshAll();
+    try { if (window.__appLock) window.__appLock.collector(role); } catch (e) {}
   };
   async function refreshAll() {
     await Promise.all([refreshView(), refreshMine()]);
@@ -13722,6 +13946,7 @@ document.addEventListener('change',function(e){
       : 'Sign out?';
     if (!window.confirm(msg)) return;
     dset('collectorRole', '');
+    try { if (window.__appLock) window.__appLock.forget('collector'); } catch (e) {}   // signing in again sets the lock up again
     try { if (C.fb) await C.fb.auth.signOut(C.fb.authInst); } catch (e) {}
     location.reload();
   };
