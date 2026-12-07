@@ -12,6 +12,29 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0a7d68">
+  <script>
+  // Appearance (2026-12-07): Follow phone (default), Light or Dark, kept per device.
+  // Runs before the stylesheet so a dark page never flashes white, and follows the
+  // phone's own setting live when it switches at night.
+  (function () {
+    var K = 'aqpf-theme', d = document.documentElement;
+    var m = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    function pref() { try { var v = localStorage.getItem(K); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } }
+    function apply() {
+      var dark = pref() === 'dark' || (pref() === 'auto' && !!(m && m.matches));
+      d.setAttribute('data-theme', dark ? 'dark' : 'light');
+      var t = document.querySelector('meta[name="theme-color"]');
+      if (t) t.setAttribute('content', dark ? '#161618' : '#0a7d68');
+    }
+    window.__theme = {
+      get: pref,
+      isDark: function () { return d.getAttribute('data-theme') === 'dark'; },
+      set: function (v) { try { if (v === 'light' || v === 'dark') localStorage.setItem(K, v); else localStorage.removeItem(K); } catch (e) {} apply(); }
+    };
+    apply();
+    if (m) { if (m.addEventListener) m.addEventListener('change', apply); else if (m.addListener) m.addListener(apply); }
+  })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Al Qasim">
@@ -2977,6 +3000,123 @@
     .split-why { margin: 0; font-size: 12px; }
     .split-msg { margin: 0; font-size: 13px; font-weight: 600; }
     .coll-item [id$="_split"] { margin: 10px 0; }
+
+    /* ── Charcoal dark mode (2026-12-07) ──────────────────────────────────
+       Colours only, never layout. Everything sits inside @media screen, so
+       printing the page itself always comes out light; the print window and the
+       PDFs are separate documents with their own light colours. The choice is
+       made by the small script in <head> (data-theme on <html>) before the page
+       paints, so dark mode never flashes white. */
+    @media screen {
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      background: #121212;
+      --bg: #121212;
+      --panel: #1C1C1E;
+      --ink: #ECECEC;
+      --muted: #9A9A9E;
+      --muted-soft: #9A9A9E;
+      --line: #2A2A2D;
+      --line-strong: #3A3A3E;
+      --divider: #262628;
+
+      --accent: #34B47F;
+      --accent-rgb: 52,180,127;
+      --accent-dark: #5FCB9C;    /* in dark mode this is green TEXT on dark, so it is lighter */
+      --accent-light: #173628;
+      --on-accent: #0B1511;
+
+      --good: #4CC08F;
+      --good-rgb: 76,192,143;
+      --good-light: #183328;
+
+      --bad: #F0857A;
+      --bad-rgb: 240,133,122;
+      --bad-light: #3A2220;
+
+      --gold: #E5B45B;
+      --gold-rgb: 229,180,91;
+      --gold-light: #362B17;
+      --gold-soft: #2B2416;
+
+      --soft: #242427;
+      --hero: #1F2A26;
+      --hero-label: #B9C7BF;
+      --sidebar: #161618;
+      --sidebar-2: #161618;
+
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+      --shadow: 0 1px 3px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.30);
+      --shadow-lg: 0 8px 20px rgba(0,0,0,.45), 0 24px 56px rgba(0,0,0,.50);
+    }
+    html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+
+    /* Filled buttons: the dark-mode green, red and amber are light, so the text on
+       them is near-black (white on #34B47F is only 2.6:1). :where() keeps this at
+       plain-button weight, so every button class with its own colours keeps them. */
+    :where(html[data-theme="dark"]) button { color: var(--on-accent); }
+    @media (hover: hover) {
+      :where(html[data-theme="dark"]) button:where(:hover) { background: #3FC28C; }
+      html[data-theme="dark"] button.secondary:hover { background: #2C2C30; }
+      html[data-theme="dark"] button.gold:hover { background: #EDC274; }
+      html[data-theme="dark"] button.danger:hover { background: #F49A90; }
+      html[data-theme="dark"] button.icon.danger:hover,
+      html[data-theme="dark"] button.icon.gold:hover { color: var(--on-accent); }
+      html[data-theme="dark"] .clear-x:hover { color: #121212; }
+    }
+    html[data-theme="dark"] .pb-add,
+    html[data-theme="dark"] .cl-tabs button.on,
+    html[data-theme="dark"] .cl-seg button.on,
+    html[data-theme="dark"] .cl-send,
+    html[data-theme="dark"] .vp-btn,
+    html[data-theme="dark"] .cl-rec.live { color: var(--on-accent); }
+    html[data-theme="dark"] .brand-logo { color: var(--on-accent); }
+
+    /* Hard-coded light surfaces */
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea { background: #161618; color: var(--ink); border-color: #3A3A3E; }
+    html[data-theme="dark"] input::placeholder,
+    html[data-theme="dark"] textarea::placeholder { color: #8A8A8E; }
+    html[data-theme="dark"] input:disabled,
+    html[data-theme="dark"] select:disabled,
+    html[data-theme="dark"] textarea:disabled { background: #202023; color: #A8A8AC; }
+    html[data-theme="dark"] #editModalCard,
+    html[data-theme="dark"] #searchCard { background: var(--panel) !important; color: var(--ink); }
+    html[data-theme="dark"] .cl-photo img { background: #2A2A2D; }
+    html[data-theme="dark"] .hero-card { border: 1px solid #2C3A34; }
+
+    /* Sign-in and offline password screen (inline light card) */
+    html[data-theme="dark"] #gateOverlay { background: #121212 !important; }
+    html[data-theme="dark"] #gateOverlay > div { background: #1C1C1E !important; border: 1px solid #2A2A2D; color: var(--ink); }
+    html[data-theme="dark"] #gateOverlay h2 { color: #ECECEC !important; }
+    html[data-theme="dark"] #gateOverlay p { color: #9A9A9E !important; }
+    html[data-theme="dark"] #gateOverlay #gateLocalWhy { color: #E5B45B !important; }
+    html[data-theme="dark"] #gateOverlay #fbError,
+    html[data-theme="dark"] #gateOverlay #gateError { color: #F0857A !important; }
+    html[data-theme="dark"] #fbSignInBtn,
+    html[data-theme="dark"] #gateOverlay button[onclick="checkPassword()"] { background: #34B47F !important; color: #0B1511 !important; }
+    html[data-theme="dark"] #gateUseLocal,
+    html[data-theme="dark"] #gateBackToCloud { color: #9A9A9E !important; }
+    html[data-theme="dark"] #storageBanner { background: #8F2A1F !important; }
+
+    /* More light surfaces that were written as white */
+    html[data-theme="dark"] .topbar,
+    html[data-theme="dark"] .form-section,
+    html[data-theme="dark"] .alert,
+    html[data-theme="dark"] .search-head { background: var(--panel); }
+    html[data-theme="dark"] .alert.warn { background: var(--gold-light); }
+    html[data-theme="dark"] .alert.bad { background: var(--bad-light); }
+    html[data-theme="dark"] .empty { background: rgba(255,255,255,.02); }
+    html[data-theme="dark"] .sidebar-footer { color: #8F9E9A; }
+    html[data-theme="dark"] .pill.closed,
+    html[data-theme="dark"] .chip.neutral,
+    html[data-theme="dark"] .record.is-closed-flock .pill { color: #B4B4B8; }
+    html[data-theme="dark"] .pt-add { color: var(--on-accent); }
+    html[data-theme="dark"] .applock .applock-go { background: #ECECEC; color: #0B1511; }
+    @media (hover: hover) { html[data-theme="dark"] .applock .applock-go:hover { background: #FFFFFF; color: #0B1511; } }
+    @media (max-width: 640px) { html[data-theme="dark"] .nav.active { color: var(--on-accent); } }
+    }
 </style>
 </head>
 <body>
@@ -11671,7 +11811,17 @@ function settingsGeneral() {
       <label class="check-row"><input type="checkbox" id="ownerLockToggle" ${window.__appLock && window.__appLock.rec('owner') ? 'checked' : ''} onchange="__appLock.ownerToggle(this)"><span>Lock with fingerprint, Face ID or PIN</span></label>
       <p class="muted-note" id="ownerLockMsg" role="status" style="margin-top:8px;"></p>
     </div>
+    <div class="panel"><h3>Appearance</h3>
+      <p class="muted-note" style="margin-bottom:10px;">Only on this device. Printouts and PDFs always stay white.</p>
+      <div class="sub-tabs" role="radiogroup" aria-label="Appearance" id="themeChoice">${[['auto', 'Follow phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => {
+        const on = (window.__theme ? window.__theme.get() : 'auto') === k;
+        return `<button type="button" role="radio" aria-checked="${on}" class="chip-btn${on ? ' on' : ''}" onclick="setAppearance('${k}')">${l}</button>`; }).join('')}</div>
+    </div>
   </div>`;
+}
+function setAppearance(v) {
+  if (window.__theme) window.__theme.set(v);
+  if (typeof renderSettings === 'function') renderSettings();
 }
 function settingsOpening() {
   return `<div class="panel"><h3>Start from today</h3>
