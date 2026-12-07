@@ -12740,7 +12740,11 @@ function wireSettingsForms(tab) {
     // net that still shows the old gate.
     if (gateOverlayEl) {
       setTimeout(() => {
-        if (window.__sync && window.__sync.mode !== 'starting') return;   // module is driving
+        // Once the module has started it drives the gate, also while it is still restoring
+        // the sign-in (mode 'starting'): it has its own wait and offline fallback (boot()).
+        // Before 2026-12-07 this timer also fired during that restore, so on a slow phone
+        // the offline password screen flashed up and then the app opened by itself.
+        if (window.__sync && window.__sync._booting) return;
         if (!deviceGet('unlocked')) { window.__sync ? window.__sync.showGate('local') : (gateOverlayEl.style.display = 'flex'); }
         const loc = document.getElementById('gateLocal');
         if (loc && !window.__sync) loc.style.display = 'block';
@@ -16020,12 +16024,24 @@ function goLocalOnly(reason) {
 }
 SYNC.goLocalOnly = goLocalOnly;
 
+// How long the start screen waits for the saved sign-in to be restored before it falls
+// back to the device password: sooner when the phone is really offline, longer when it
+// is online but slow. Until one of these, the start screen ("Starting up...") stays.
+const BOOT_WAIT_OFFLINE_MS = 6000;
+const BOOT_WAIT_MS = 20000;
 async function boot(quiet) {
+  SYNC._booting = true;
   if (!quiet) showGate('wait');
+  SYNC._bootAnswered = false;
+  const fallBack = why => { if (!SYNC._bootAnswered && SYNC.mode === 'starting') { SYNC._bootAnswered = true; goLocalOnly(why); } };
+  setTimeout(() => { if (!navigator.onLine) fallBack('No internet on this device.'); }, BOOT_WAIT_OFFLINE_MS);
+  setTimeout(() => fallBack('Cloud sign-in did not answer in time.'), BOOT_WAIT_MS);
   let sdk;
   try {
     sdk = await loadSdk();
   } catch (e) {
+    if (SYNC._bootAnswered) return;
+    SYNC._bootAnswered = true;
     goLocalOnly('The cloud library could not be loaded.');
     return;
   }
@@ -16049,6 +16065,7 @@ async function boot(quiet) {
     } catch (e) { /* session persistence is still fine */ }
 
     sdk.auth.onAuthStateChanged(authInst, async user => {
+      SYNC._bootAnswered = true;   // the restore answered: no fallback from here
       if (!user) {
         SYNC.user = null;
         SYNC.mode = 'signed-out';
