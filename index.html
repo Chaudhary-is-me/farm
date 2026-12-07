@@ -2962,6 +2962,21 @@
     .applock-warn button { flex: none; }
     /* One "Daily entry" button: the top bar has it above 640 px (2026-12-07). */
     @media (min-width: 641px) { .daily-add-phone { display: none; } }
+    /* Split a received payment between buckets (2026-12-07). */
+    .split-toggle { justify-self: start; align-self: start; width: auto; }
+    .split-box { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line, #dae2de); border-radius: 10px; background: var(--soft, #f4f7f5); min-width: 0; }
+    .split-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .split-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 150px); align-items: center; gap: 10px; margin: 0; }
+    .split-box label, .split-box .split-lbl { text-transform: none; letter-spacing: normal; }
+    .split-lbl { display: grid; min-width: 0; font-weight: 600; font-size: 14px; color: var(--ink, #10201d); }
+    .split-lbl small { font-weight: 400; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .split-row input { width: 100%; min-width: 0; text-align: right; }
+    .split-fill { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .split-fill label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; }
+    .split-fill select { width: auto; }
+    .split-why { margin: 0; font-size: 12px; }
+    .split-msg { margin: 0; font-size: 13px; font-weight: 600; }
+    .coll-item [id$="_split"] { margin: 10px 0; }
 </style>
 </head>
 <body>
@@ -4872,6 +4887,7 @@ function moneyRate(v) { return `${state.settings.currency || 'Rs'} ${n(v).toLoca
       </tbody></table></div>`;
     }
     function openMoveBucket(coll, rid) {
+      if (coll === 'buyerPayments') { const bp = byId(state.buyerPayments, rid); if (bp && isSplitPayment(bp)) { openResplit(rid); return; } }
       const t = moveBucketTarget(coll, rid);
       if (!t) return;
       window.__mb = { coll, rid, to: '' };
@@ -4885,9 +4901,41 @@ function moneyRate(v) { return `${state.settings.currency || 'Rs'} ${n(v).toLoca
         <div id="mb_preview">${moveBucketPreviewHtml(t, '')}</div>
         <p class="muted-note">Only the bucket changes. The amount, the party's total, cash in hand and every flock figure stay the same.</p>
         <div class="modal-actions" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;">
+          ${t.isSale ? '' : `<button class="secondary" onclick="openResplit('${rid}')">Split between buckets</button>`}
           <button class="secondary" onclick="closeEdit()">Cancel</button>
           <button id="mb_go" disabled onclick="confirmMoveBucket()">Choose a bucket</button></div>`);
     }
+    // Split (or re-split) one received payment between buckets. Like a move, only the
+    // buckets change: the party total and cash in hand are checked before and after,
+    // and the change is undone if either would move.
+    function openResplit(rid) {
+      const p = byId(state.buyerPayments, rid); if (!p) return;
+      const was = splitText(p);
+      openEdit('Split between buckets', `<div style="display:grid;gap:12px;"><p><strong>${escapeHtml(partyName(p.partyId))}</strong><br><span class="muted-note">Payment · ${escapeHtml(dayLong(p.date))} · ${money(p.amount)} · now ${escapeHtml(was)}</span></p>
+        <div id="rs_split" style="display:none;"></div>
+        <p class="muted-note">Only the buckets change. The amount, the party's total, cash in hand and every flock figure stay the same.</p></div>`, () => {
+        if (!splitRefresh('rs')) return;
+        const parts = splitPartsOf('rs');
+        const totalBefore = partyBuckets(p.partyId).total, cashBefore = cashInHand();
+        const had = { split: p.split, pb: p.paymentBucket, hasPb: Object.prototype.hasOwnProperty.call(p, 'paymentBucket') };
+        applySplit(p, parts);
+        const undo = () => { if (had.split) p.split = had.split; else delete p.split; if (had.hasPb) p.paymentBucket = had.pb; else delete p.paymentBucket; };
+        if (Math.abs(partyBuckets(p.partyId).total - totalBefore) > 0.005 || Math.abs(cashInHand() - cashBefore) > 0.005) {
+          undo(); alert('Not changed: the party total or cash in hand would have changed. Nothing was saved.'); return;
+        }
+        const now = splitText(p);
+        if (now === was) { closeEdit(); return; }
+        if (!Array.isArray(p.bucketLog)) p.bucketLog = [];
+        p.bucketLog.push({ at: new Date().toISOString(), date: today(), from: was, to: now });
+        logChange('Split between buckets: Payment ' + (p.date || '') + ' · ' + money(p.amount) + ' · ' + partyName(p.partyId) + ' (' + was + ' → ' + now + ')', 'bucket-move',
+          { record: 'payment', id: p.id, buckets: was }, { record: 'payment', id: p.id, buckets: now, on: today() });
+        save(); closeEdit();
+        showToast('Saved: ' + now + '. ' + partyName(p.partyId) + ' total unchanged.', 'success');
+      });
+      const cur = {}; paymentParts(p).forEach(x => { cur[x.bucket] = (cur[x.bucket] || 0) + x.amount; });
+      splitOpen('rs', { pid: () => p.partyId, amount: () => n(p.amount), payId: p.id, initial: cur, noOff: true, saveBtn: () => document.getElementById('editSaveBtn') });
+    }
+    window.openResplit = openResplit;
     function pickMoveBucket(to) {
       const s = window.__mb; if (!s) return;
       const t = moveBucketTarget(s.coll, s.rid); if (!t || to === t.from) return;
@@ -4968,13 +5016,140 @@ function moneyRate(v) { return `${state.settings.currency || 'Rs'} ${n(v).toLoca
       const opening = [], tx = [];
       if(bucket === 'credit' && !flockId) (state.openingBuyerBaqaya||[]).filter(b=>b.partyId===pid).forEach(b=>opening.push({id:b.id, d:b.date||'', t:'Opening Baqaya', sub:b.flockLabel||'Old balance', amt:n(b.amount), delta:n(b.amount)}));
       state.sales.filter(x=>x.partyId===pid && saleBucketOf(x)===bucket && (!flockId || x.flockId===flockId)).forEach(x=>tx.push({id:x.id, d:x.date, t:'Sale', sub:`${n(x.netKg).toLocaleString()} kg · Paid ${money(x.paid)}`, amt:n(x.total), delta:n(x.total)-n(x.paid)}));
-      if(!flockId) state.buyerPayments.filter(x=>x.partyId===pid && paymentBucketOf(x)===bucket).forEach(x=>tx.push({id:x.id, d:x.date, t:'Payment', sub:(x.method||'')+(x.recoveredBy?' · Recovered by '+x.recoveredBy:''), amt:n(x.amount), delta:-n(x.amount), media:(x.photoId||x.audioId||x.videoId)?x.id:''}));
+      if(!flockId) state.buyerPayments.filter(x=>x.partyId===pid).forEach(x=>paymentParts(x).forEach(pt=>{ if(pt.bucket!==bucket) return; const part=splitPartNote(x); tx.push({id:x.id, d:x.date, t:'Payment', sub:(x.method||'')+(x.recoveredBy?' · Recovered by '+x.recoveredBy:'')+(part?' · '+part:''), amt:pt.amount, delta:-pt.amount, media:(x.photoId||x.audioId||x.videoId)?x.id:''}); }));
       const rows = [...opening, ...sortOldestFirst(tx, 'd')];
       let run = 0;
       rows.forEach(r=>{ run += r.delta; r.running = run; });
       return { rows, balance: run };
     }
     function buyerBucketBalance(pid, bucket){ return partyBucketHistory(pid, bucket).balance; }
+
+    // ── Split a received payment between buckets (2026-12-07) ──
+    // A buyer payment may carry split: [{ bucket, amount }, ...], two or three parts.
+    // It stays ONE payment: one amount, one record in cash in hand and in the party
+    // total, one photo/voice/video, one bin item. Only the bucket views read the parts.
+    // A split whose parts are not all positive or do not add up exactly to the amount is
+    // ignored (the whole amount stays in paymentBucket), so a bad record can never move
+    // cash in hand or the party total. paymentBucket keeps the largest part's bucket.
+    const rnd2 = v => Math.round(n(v) * 100) / 100;
+    function paymentParts(p) {
+      const amt = n(p && p.amount);
+      if (p && Array.isArray(p.split) && p.split.length > 1) {
+        const parts = p.split.map(x => ({ bucket: bucketKey(x && x.bucket), amount: n(x && x.amount) }));
+        const tot = parts.reduce((t, x) => t + x.amount, 0);
+        if (parts.every(x => x.amount > 0) && Math.abs(tot - amt) < 0.005) return parts;
+      }
+      return [{ bucket: paymentBucketOf(p), amount: amt }];
+    }
+    function isSplitPayment(p) { return paymentParts(p).length > 1; }
+    // "CP Rs 98,000 + Credit Rs 2,000", or "Credit" for an ordinary payment.
+    function splitText(p) { return isSplitPayment(p) ? paymentParts(p).map(x => bucketLabel(x.bucket) + ' ' + money(x.amount)).join(' + ') : bucketLabel(paymentBucketOf(p)); }
+    // On a statement line: "part of Rs 100,000 received 7 Dec".
+    function splitPartNote(p) { return isSplitPayment(p) ? 'part of ' + money(p.amount) + ' received ' + dateShort(p.date) : ''; }
+    // Write the parts onto a payment. One part (or none) is an ordinary payment again.
+    function applySplit(p, parts) {
+      parts = (parts || []).filter(x => n(x.amount) > 0).map(x => ({ bucket: bucketKey(x.bucket), amount: rnd2(x.amount) }));
+      if (parts.length > 1) {
+        p.split = parts;
+        p.paymentBucket = parts.slice().sort((a, b) => b.amount - a.amount)[0].bucket;
+      } else {
+        delete p.split;
+        if (parts.length === 1) p.paymentBucket = parts[0].bucket;
+      }
+    }
+    // Each bucket's balance for the party as it stands without this payment (when editing).
+    function bucketsWithout(pid, payId) {
+      const bk = partyBuckets(pid), out = {};
+      BUCKETS.forEach(([b]) => { out[b] = bk[b].balance; });
+      const p = payId ? byId(state.buyerPayments, payId) : null;
+      if (p && p.partyId === pid) paymentParts(p).forEach(x => { out[x.bucket] += x.amount; });
+      return out;
+    }
+    // "Fill in order": CP first up to what it owes, then Cash, then Credit; anything left
+    // is an advance in the bucket picked (default Credit).
+    function fillSplitInOrder(amount, owes, adv) {
+      let left = rnd2(amount);
+      const parts = { credit: 0, cash: 0, cp: 0 };
+      ['cp', 'cash', 'credit'].forEach(b => { const take = Math.max(0, Math.min(left, rnd2(owes[b]))); parts[b] = rnd2(take); left = rnd2(left - take); });
+      if (left > 0) parts[bucketKey(adv)] = rnd2(parts[bucketKey(adv)] + left);
+      return parts;
+    }
+    // ── The split editor (payment form, edit, inbox approval, re-split) ──
+    // px: a prefix unique to the screen. o: { pid(), amount(), payId, saveBtn(), initial }
+    const SPLIT = {};
+    function splitEditorHtml(px) {
+      return `<div class="split-box" role="group" aria-label="Split between buckets">
+        <div class="split-head"><strong>Split between buckets</strong>${SPLIT[px] && SPLIT[px].noOff ? '' : `<button type="button" class="secondary split-off" onclick="splitClose('${px}')">One bucket</button>`}</div>
+        ${BUCKETS.map(([b, l]) => `<label class="split-row"><span class="split-lbl">${l}<small id="${px}_ow_${b}"></small></span>
+          <input id="${px}_sp_${b}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="splitRefresh('${px}')"></label>`).join('')}
+        <div class="split-fill"><button type="button" class="secondary" onclick="splitFill('${px}')">Fill in order</button>
+          <label>Advance to<select id="${px}_adv" onchange="splitFill('${px}')">${BUCKETS.map(([b, l]) => `<option value="${b}"${b === 'credit' ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
+        <p class="muted-note split-why">Fill in order: CP first up to what it owes, then Cash, then Credit. Any rest is an advance in the bucket chosen.</p>
+        <p class="split-msg" id="${px}_msg" role="status" aria-live="polite"></p></div>`;
+    }
+    function splitValues(px) {
+      const v = {};
+      BUCKETS.forEach(([b]) => { const i = document.getElementById(px + '_sp_' + b); v[b] = i ? rnd2(i.value) : 0; });
+      return v;
+    }
+    function splitPartsOf(px) { const v = splitValues(px); return BUCKETS.map(([b]) => ({ bucket: b, amount: v[b] })).filter(x => x.amount > 0); }
+    function splitOpen(px, o) {
+      const box = document.getElementById(px + '_split');
+      if (!box) return;
+      SPLIT[px] = Object.assign({}, o, { on: true });
+      box.innerHTML = splitEditorHtml(px);
+      box.style.display = '';
+      if (o.onToggle) o.onToggle(true);
+      if (o.initial) BUCKETS.forEach(([b]) => { const i = document.getElementById(px + '_sp_' + b); if (i) i.value = o.initial[b] ? rnd2(o.initial[b]) : ''; });
+      else splitFill(px);
+      splitRefresh(px);
+    }
+    function splitClose(px) {
+      const s = SPLIT[px]; if (!s) return;
+      s.on = false;
+      const box = document.getElementById(px + '_split');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      const btn = s.saveBtn && s.saveBtn();
+      if (btn) { btn.disabled = false; btn.removeAttribute('title'); }
+      if (s.onToggle) s.onToggle(false);
+    }
+    function splitFill(px) {
+      const s = SPLIT[px]; if (!s || !s.on) return;
+      const adv = (document.getElementById(px + '_adv') || {}).value || 'credit';
+      const parts = fillSplitInOrder(s.amount(), bucketsWithout(s.pid(), s.payId), adv);
+      BUCKETS.forEach(([b]) => { const i = document.getElementById(px + '_sp_' + b); if (i) i.value = parts[b] ? parts[b] : ''; });
+      splitRefresh(px);
+    }
+    // Shows each bucket's balance and checks the parts; Save stays off until they add up.
+    function splitRefresh(px) {
+      const s = SPLIT[px];
+      if (!s || !s.on) return true;
+      const pid = s.pid(), owes = pid ? bucketsWithout(pid, s.payId) : { credit: 0, cash: 0, cp: 0 };
+      const v = splitValues(px), amt = rnd2(s.amount());
+      BUCKETS.forEach(([b]) => {
+        const el = document.getElementById(px + '_ow_' + b); if (!el) return;
+        const now = owes[b], after = rnd2(now - v[b]);
+        const say = x => x > 0.009 ? 'owes ' + money(x) : x < -0.009 ? 'advance ' + money(-x) : 'settled';
+        el.textContent = say(now) + (v[b] > 0 ? ', after ' + (after > 0.009 ? money(after) : after < -0.009 ? money(-after) + ' advance' : 'Rs 0') : '');
+      });
+      const tot = rnd2(BUCKETS.reduce((t, [b]) => t + v[b], 0)), diff = rnd2(amt - tot);
+      const neg = BUCKETS.some(([b]) => { const i = document.getElementById(px + '_sp_' + b); return i && n(i.value) < 0; });
+      let ok = false, msg;
+      if (!pid) msg = 'Pick the party first.';
+      else if (!(amt > 0)) msg = 'Type the amount received first.';
+      else if (neg) msg = 'A part cannot be less than 0.';
+      else if (diff > 0.005) msg = money(diff) + ' still to place. The parts must add up to ' + money(amt) + '.';
+      else if (diff < -0.005) msg = 'The parts are ' + money(-diff) + ' more than ' + money(amt) + '. They must add up to it exactly.';
+      else { ok = true; msg = 'Parts add up to ' + money(amt) + '.'; }
+      const m = document.getElementById(px + '_msg');
+      if (m) { m.textContent = msg; m.className = 'split-msg ' + (ok ? 'good' : 'bad'); }
+      const btn = s.saveBtn && s.saveBtn();
+      if (btn) { btn.disabled = !ok; if (ok) btn.removeAttribute('title'); else btn.title = msg; }
+      s.ok = ok;
+      return ok;
+    }
+    window.splitOpen = splitOpen; window.splitClose = splitClose; window.splitFill = splitFill; window.splitRefresh = splitRefresh;
+    window.splitPartsOf = splitPartsOf; window.applySplit = applySplit; window.splitText = splitText; window.SPLIT = SPLIT;
 
     // Aggregate receivables/payables that NEVER go negative: an overpaid supplier
     // (advance) counts as a receivable, an overpaid party (advance) counts as a payable.
@@ -8220,7 +8395,7 @@ function feedStock(type) {
           <button class="secondary" onclick="openPartyStatementFor('${pid}', false)">Full statement</button>
         </div>
         ${pays.length ? `<div class="pd-list"><h4>Latest payments</h4>${pays.map(x =>
-          `<div class="pd-row"><span>${escapeHtml(x.date || '')}<small>${escapeHtml(x.method || '')}${paymentBucketOf(x) !== 'credit' ? ' · ' + bucketLabel(paymentBucketOf(x)) + ' bucket' : ''}${x.recoveredBy ? ' · recovered by ' + escapeHtml(x.recoveredBy) : ''}</small>${window.__collector ? window.__collector.mediaBtns(x) : ''}</span><strong class="good">${money(x.amount)}</strong></div>`).join('')}</div>`
+          `<div class="pd-row"><span>${escapeHtml(x.date || '')}<small>${escapeHtml(x.method || '')}${isSplitPayment(x) ? ' · split: ' + escapeHtml(splitText(x)) : paymentBucketOf(x) !== 'credit' ? ' · ' + bucketLabel(paymentBucketOf(x)) + ' bucket' : ''}${x.recoveredBy ? ' · recovered by ' + escapeHtml(x.recoveredBy) : ''}</small>${window.__collector ? window.__collector.mediaBtns(x) : ''}</span><strong class="good">${money(x.amount)}</strong></div>`).join('')}</div>`
           : '<p class="muted-note" style="margin-top:12px;">No payments recorded against this party yet.</p>'}`;
     }
     function supplierDetail(sid, back) {
@@ -8365,12 +8540,31 @@ function feedStock(type) {
     function submitBuyerPayment(e) {
       e.preventDefault(); if (beginSubmit(e.target)) return false;
       const data = Object.fromEntries(new FormData(e.target).entries());
+      const split = SPLIT.bp && SPLIT.bp.on;
+      if (split && !splitRefresh('bp')) { alert('The parts must add up exactly to the amount received.'); return false; }
       if (isPossibleDuplicate(state.buyerPayments, data, ['date','partyId','amount'])) { if (!confirm('Possible duplicate receipt detected. Save anyway?')) return false; }
-      state.buyerPayments.push(stamped({ id: id(), ...data }));
-      logActivity(`Received ${money(data.amount)} from ${partyName(data.partyId)}`);
+      const rec = stamped({ id: id(), ...data });
+      if (split) applySplit(rec, splitPartsOf('bp'));
+      state.buyerPayments.push(rec);
+      logActivity(`Received ${money(data.amount)} from ${partyName(data.partyId)}` + (isSplitPayment(rec) ? ' (split: ' + splitText(rec) + ')' : ''));
       save();
       return true;
     }
+    function toggleBpSplit() {
+      const f = document.getElementById('buyerPaymentForm'); if (!f) return;
+      if (SPLIT.bp && SPLIT.bp.on) { splitClose('bp'); return; }
+      splitOpen('bp', {
+        pid: () => (f.querySelector('[name=partyId]') || {}).value || '',
+        amount: () => n((f.querySelector('[name=amount]') || {}).value),
+        saveBtn: () => f.querySelector('button:not([type=button])'),
+        onToggle: on => {
+          const l = document.getElementById('bp_bucketLbl'); if (l) l.style.display = on ? 'none' : '';
+          const t = document.getElementById('bp_splitBtn'); if (t) t.style.display = on ? 'none' : '';
+          if (!on) calcBuyerPaymentPreview();
+        }
+      });
+    }
+    window.toggleBpSplit = toggleBpSplit;
     function submitSupplierPayment(e) {
       e.preventDefault(); if (beginSubmit(e.target)) return false;
       const data = Object.fromEntries(new FormData(e.target).entries());
@@ -8409,7 +8603,8 @@ function feedStock(type) {
 
 
     function buyerPaymentForm() {
-      return `<form id="buyerPaymentForm" oninput="calcBuyerPaymentPreview()" onchange="calcBuyerPaymentPreview()"><div class="row"><label>Date<input name="date" type="date" required></label><label>Party${partySelect()}</label></div><div class="row"><label>Amount received<input name="amount" type="number" min="0" step="0.01" required></label><label>Method<select name="method"><option>Cash</option><option>Bank</option><option>JazzCash/EasyPaisa</option><option>Other</option></select></label></div><label>Paying towards<select name="paymentBucket"><option value="credit">Credit (baqaya)</option><option value="cash">Cash sales</option><option value="cp">CP sales</option></select></label><div id="buyerPaymentPreview" class="form-preview" style="display:none;"></div><label>For flock / note<textarea name="notes" placeholder="Example: Flock 14 partial payment"></textarea></label><button>Save Received Payment</button></form>`;
+      if (SPLIT.bp) SPLIT.bp = null;   // a fresh form starts as one bucket
+      return `<form id="buyerPaymentForm" oninput="calcBuyerPaymentPreview()" onchange="calcBuyerPaymentPreview()"><div class="row"><label>Date<input name="date" type="date" required></label><label>Party${partySelect()}</label></div><div class="row"><label>Amount received<input name="amount" type="number" min="0" step="0.01" required></label><label>Method<select name="method"><option>Cash</option><option>Bank</option><option>JazzCash/EasyPaisa</option><option>Other</option></select></label></div><label id="bp_bucketLbl">Paying towards<select name="paymentBucket"><option value="credit">Credit (baqaya)</option><option value="cash">Cash sales</option><option value="cp">CP sales</option></select></label><button type="button" class="secondary split-toggle" id="bp_splitBtn" onclick="toggleBpSplit()">Split between buckets</button><div id="bp_split" style="display:none;"></div><div id="buyerPaymentPreview" class="form-preview" style="display:none;"></div><label>For flock / note<textarea name="notes" placeholder="Example: Flock 14 partial payment"></textarea></label><button>Save Received Payment</button></form>`;
     }
     function supplierPaymentForm() {
       return `<form id="supplierPaymentForm" oninput="calcSupplierPaymentPreview()" onchange="calcSupplierPaymentPreview()"><div class="row"><label>Date<input name="date" type="date" required></label><label>Supplier<select name="supplierId">${optionRows(state.suppliers)}</select></label></div><div class="row"><label>Amount paid<input name="amount" type="number" min="0" step="0.01" required></label><label>Method<select name="method"><option>Cash</option><option>Bank</option><option>Other</option></select></label></div><div id="supplierPaymentPreview" class="form-preview" style="display:none;"></div><label>Notes<textarea name="notes"></textarea></label><button>Save Pay Money</button></form>`;
@@ -8434,7 +8629,7 @@ function personalLedgerForm(){
  <button>Save Personal Entry</button></form>`;
 }
     function paymentRecords() {
-      const buyer = state.buyerPayments.map(p => ({ ...p, label: 'Received from ' + partyName(p.partyId), sub: bucketLabel(paymentBucketOf(p)) + ' bucket', cls: 'good', coll: 'buyerPayments', editFn: 'editBuyerPayment' }));
+      const buyer = state.buyerPayments.map(p => ({ ...p, label: 'Received from ' + partyName(p.partyId), sub: isSplitPayment(p) ? 'Split: ' + splitText(p) : bucketLabel(paymentBucketOf(p)) + ' bucket', cls: 'good', coll: 'buyerPayments', editFn: 'editBuyerPayment' }));
       const supplier = state.supplierPayments.map(p => ({ ...p, label: 'Paid to ' + supplierName(p.supplierId), sub: '', cls: 'bad', coll: 'supplierPayments', editFn: 'editSupplierPayment' }));
       const personal = (state.personalLedger || []).map(p => {
         const map = {
@@ -8461,7 +8656,7 @@ function personalLedgerForm(){
         <thead><tr><th>Date</th><th>What</th><th>Method</th><th class="num">Amount</th><th></th></tr></thead>
         <tbody>${page.map(p => `<tr>
           <td class="td-date" title="${escapeHtml(p.date || '')}">${dateShort(p.date)}</td>
-          <td class="td-clamp"><strong>${escapeHtml(p.label)}</strong>${p.coll === 'buyerPayments' && window.__collector ? window.__collector.mediaBtns(p) : ''}${p.notes ? `<small class="td-sub">${escapeHtml(p.notes)}</small>` : (p.sub ? `<small class="td-sub">${escapeHtml(p.sub)}</small>` : '')}</td>
+          <td class="td-clamp"><strong>${escapeHtml(p.label)}</strong>${p.coll === 'buyerPayments' && window.__collector ? window.__collector.mediaBtns(p) : ''}${p.notes ? `<small class="td-sub">${escapeHtml(p.notes)}</small>` : (p.sub ? `<small class="td-sub">${escapeHtml(p.sub)}</small>` : '')}${p.notes && p.split && p.sub ? `<small class="td-sub">${escapeHtml(p.sub)}</small>` : ''}</td>
           <td>${escapeHtml(p.method || '')}</td>
           <td class="num"><strong class="${p.cls}">${money(p.amount)}</strong></td>
           <td class="num row-acts">${p.coll === 'buyerPayments' ? `<button class="icon secondary" title="Move to bucket (Credit, Cash, CP)" aria-label="Move to bucket" onclick="openMoveBucket('buyerPayments','${p.id}')">${icon('move', 15)}</button>` : ''}<button class="icon secondary" title="Edit" onclick="${p.editFn}('${p.id}')">${icon('pencil', 15)}</button><button class="icon danger" title="Delete" onclick="removeItem('${p.coll}','${p.id}')">${icon('close', 15)}</button></td>
@@ -8470,7 +8665,7 @@ function personalLedgerForm(){
       // Same reason as the daily list: the table is hidden on a phone.
       const cards = `<div class="rec-cards">${page.map(p => `<div class="rec-card">
         <div class="rc-top"><strong>${escapeHtml(p.label)}</strong><span class="rc-amt ${p.cls}">${money(p.amount)}</span></div>${p.coll === 'buyerPayments' && window.__collector ? window.__collector.mediaBtns(p) : ''}
-        <div class="rc-mid">${escapeHtml(p.date || '')}${p.method ? ' · ' + escapeHtml(p.method) : ''}${p.notes ? ' · ' + escapeHtml(p.notes) : (p.sub ? ' · ' + escapeHtml(p.sub) : '')}</div>
+        <div class="rc-mid">${escapeHtml(p.date || '')}${p.method ? ' · ' + escapeHtml(p.method) : ''}${p.notes ? ' · ' + escapeHtml(p.notes) : (p.sub ? ' · ' + escapeHtml(p.sub) : '')}${p.notes && p.split && p.sub ? ' · ' + escapeHtml(p.sub) : ''}</div>
         <div class="rc-bot"><span class="rc-acts">${p.coll === 'buyerPayments' ? `<button class="icon secondary" title="Move to bucket (Credit, Cash, CP)" aria-label="Move to bucket" onclick="openMoveBucket('buyerPayments','${p.id}')">${icon('move', 15)}</button>` : ''}<button class="icon secondary" title="Edit" onclick="${p.editFn}('${p.id}')">${icon('pencil', 15)}</button><button class="icon danger" title="Delete" onclick="removeItem('${p.coll}','${p.id}')">${icon('close', 15)}</button></span></div>
       </div>`).join('')}</div>`;
       return strip + table + cards + showMoreBar('payments', page.length, rows.length, 'entry', 'entries');
@@ -12137,6 +12332,7 @@ function wireSettingsForms(tab) {
       const form = document.getElementById('buyerPaymentForm');
       const box = document.getElementById('buyerPaymentPreview');
       if (!form || !box) return;
+      if (SPLIT.bp && SPLIT.bp.on) { box.style.display = 'none'; splitRefresh('bp'); return; }   // the split shows each bucket itself
       const pid = form.querySelector('[name=partyId]')?.value || '';
       if (!pid) { box.style.display = 'none'; return; }
       const bucket = form.querySelector('[name=paymentBucket]')?.value || 'credit';
@@ -13385,21 +13581,42 @@ function wireSettingsForms(tab) {
             <label style="${FLD}">Amount received<input id="ebp_amount" type="number" min="0" step="0.01" value="${n(p.amount)}"></label>
             <label style="${FLD}">Method<select id="ebp_method">${['Cash','Bank','JazzCash/EasyPaisa','Other'].map(m=>`<option ${m===p.method?'selected':''}>${m}</option>`).join('')}</select></label>
           </div>
-          <label style="${FLD}">Paying towards<select id="ebp_bucket"><option value="credit" ${paymentBucketOf(p)==='credit'?'selected':''}>Credit (baqaya)</option><option value="cash" ${paymentBucketOf(p)==='cash'?'selected':''}>Cash sales</option><option value="cp" ${paymentBucketOf(p)==='cp'?'selected':''}>CP sales</option></select></label>
+          <label style="${FLD}" id="ebp_bucketLbl">Paying towards<select id="ebp_bucket"><option value="credit" ${paymentBucketOf(p)==='credit'?'selected':''}>Credit (baqaya)</option><option value="cash" ${paymentBucketOf(p)==='cash'?'selected':''}>Cash sales</option><option value="cp" ${paymentBucketOf(p)==='cp'?'selected':''}>CP sales</option></select></label>
+          <button type="button" class="secondary split-toggle" id="ebp_splitBtn" onclick="toggleEbpSplit()">Split between buckets</button>
+          <div id="ebp_split" style="display:none;"></div>
           <label style="${FLD}">Notes<textarea id="ebp_notes" style="min-height:60px;">${escapeHtml(p.notes||'')}</textarea></label>
         </div>`, () => {
         const amount = n(document.getElementById('ebp_amount').value);
         if (amount <= 0) { alert('Amount must be greater than 0.'); return; }
-        const before = { date:p.date, partyId:p.partyId, amount:p.amount, method:p.method, paymentBucket:paymentBucketOf(p) };
+        const split = SPLIT.ebp && SPLIT.ebp.on;
+        if (split && !splitRefresh('ebp')) { alert('The parts must add up exactly to the amount received.'); return; }
+        const before = { date:p.date, partyId:p.partyId, amount:p.amount, method:p.method, paymentBucket:splitText(p) };
         p.date = editedDate('ebp_date', p.date);
         p.partyId = document.getElementById('ebp_party').value;
         p.amount = amount;
         p.method = document.getElementById('ebp_method').value;
-        p.paymentBucket = document.getElementById('ebp_bucket').value;
+        if (split) applySplit(p, splitPartsOf('ebp'));
+        else { delete p.split; p.paymentBucket = document.getElementById('ebp_bucket').value; }
         p.notes = document.getElementById('ebp_notes').value;
-        logEdit('Received payment', partyName(p.partyId), before, { date:p.date, partyId:p.partyId, amount:p.amount, method:p.method, paymentBucket:p.paymentBucket });
+        logEdit('Received payment', partyName(p.partyId), before, { date:p.date, partyId:p.partyId, amount:p.amount, method:p.method, paymentBucket:splitText(p) });
         save(); closeEdit();
       });
+      SPLIT.ebp = null;
+      window.toggleEbpSplit = (initial) => {
+        if (SPLIT.ebp && SPLIT.ebp.on) { splitClose('ebp'); return; }
+        splitOpen('ebp', {
+          pid: () => document.getElementById('ebp_party').value,
+          amount: () => n(document.getElementById('ebp_amount').value),
+          payId: p.id, initial,
+          saveBtn: () => document.getElementById('editSaveBtn'),
+          onToggle: on => {
+            const l = document.getElementById('ebp_bucketLbl'); if (l) l.style.display = on ? 'none' : '';
+            const t = document.getElementById('ebp_splitBtn'); if (t) t.style.display = on ? 'none' : '';
+          }
+        });
+      };
+      ['ebp_amount', 'ebp_party'].forEach(i => { const el = document.getElementById(i); if (el) { el.addEventListener('input', () => splitRefresh('ebp')); el.addEventListener('change', () => splitRefresh('ebp')); } });
+      if (isSplitPayment(p)) { const cur = {}; paymentParts(p).forEach(x => { cur[x.bucket] = (cur[x.bucket] || 0) + x.amount; }); window.toggleEbpSplit(cur); }
     }
 
     function editSupplierPayment(itemId) {
@@ -13571,7 +13788,7 @@ function showStatementDetails(){
    const pid=sel.value.slice(2);
    if(!flockId) (state.openingBuyerBaqaya||[]).filter(x=>x.partyId===pid).forEach(x=>opening.push({id:x.id,date:x.date||'',type:'Opening Balance',debit:x.amount,credit:0}));
    state.sales.filter(x=>x.partyId===pid && (!flockId || x.flockId===flockId)).forEach(x=>tx.push({id:x.id,date:x.date,type:'Sale ('+bucketLabel(saleBucketOf(x))+')',debit:x.total,credit:x.paid}));
-   if(!flockId) state.buyerPayments.filter(x=>x.partyId===pid).forEach(x=>tx.push({id:x.id,date:x.date,type:'Recovery ('+bucketLabel(paymentBucketOf(x))+')',debit:0,credit:x.amount}));
+   if(!flockId) state.buyerPayments.filter(x=>x.partyId===pid).forEach(x=>tx.push({id:x.id,date:x.date,type:'Recovery ('+splitText(x)+')',debit:0,credit:x.amount}));
    if(flockId){
      const bal=[...opening,...tx].reduce((t,r)=>t+Number(r.debit||0)-Number(r.credit||0),0);
      balanceBox='<div class="stmt-balance-box"><div class="bx"><span class="bx-lbl">'+escapeHtml(statementFlockLabel(flockId))+' Baqaya</span><span class="bx-val '+cls(bal)+'">'+money(bal)+'</span></div></div>';
@@ -13666,7 +13883,7 @@ function buildPartyStatementBucket(pid, bucket, flockId){
   const opening=[], tx=[];
   if(bucket==='credit' && !flockId) (state.openingBuyerBaqaya||[]).filter(x=>x.partyId===pid).forEach(x=>opening.push({id:x.id,date:x.date||'',particular:'Opening Balance',debit:x.amount,credit:0}));
   (state.sales||[]).filter(x=>x.partyId===pid && saleBucketOf(x)===bucket && (!flockId || x.flockId===flockId)).forEach(x=>tx.push({id:x.id,date:x.date,particular:bucket==='cash'?'Cash Sale':bucket==='cp'?'CP Sale':'Sale',debit:x.total,credit:(x.paid||0)}));
-  if(!flockId) (state.buyerPayments||[]).filter(x=>x.partyId===pid && paymentBucketOf(x)===bucket).forEach(x=>tx.push({id:x.id,date:x.date,particular:'Recovery',debit:0,credit:x.amount}));
+  if(!flockId) (state.buyerPayments||[]).filter(x=>x.partyId===pid).forEach(x=>paymentParts(x).forEach(pt=>{ if(pt.bucket!==bucket) return; const part=splitPartNote(x); tx.push({id:x.id,date:x.date,particular:'Recovery'+(part?' ('+part+')':''),debit:0,credit:pt.amount}); }));
   return [...opening, ...sortOldestFirst(tx)];
 }
 
@@ -15209,9 +15426,10 @@ window.__swReady = ('serviceWorker' in navigator && (location.protocol === 'http
       }
     }
     const gone = x.status === 'waiting' && !party ? '<p class="ci-warn">This party is no longer in the books. It can only be rejected.</p>' : '';
-    const acts = x.status === 'waiting' ? `<div class="ci-acts" id="cia-${esc(x.id)}">
-        ${party ? `<label class="ci-bucket">Towards<select id="cib-${esc(x.id)}" aria-label="Bucket for this payment"><option value="credit">Credit</option><option value="cash">Cash</option><option value="cp">CP</option></select></label>` : ''}
-        ${party ? `<button type="button" onclick="__collector.approve('${jsq(x.id)}', this)">${icon('check', 16)}Approve</button>` : ''}
+    const acts = x.status === 'waiting' ? `${party ? `<div id="ci_${esc(x.id)}_split" style="display:none;"></div>` : ''}<div class="ci-acts" id="cia-${esc(x.id)}">
+        ${party ? `<label class="ci-bucket" id="cibl-${esc(x.id)}">Towards<select id="cib-${esc(x.id)}" aria-label="Bucket for this payment"><option value="credit">Credit</option><option value="cash">Cash</option><option value="cp">CP</option></select></label>
+          <button type="button" class="secondary" id="cisb-${esc(x.id)}" onclick="__collector.split('${jsq(x.id)}')">Split</button>` : ''}
+        ${party ? `<button type="button" id="ciok-${esc(x.id)}" onclick="__collector.approve('${jsq(x.id)}', this)">${icon('check', 16)}Approve</button>` : ''}
         <button type="button" class="danger" onclick="__collector.askReject('${jsq(x.id)}')">Reject</button></div>` : '';
     return `<div class="coll-item">
       <div class="ci-top"><strong>${esc(party ? party.name : x.partyName)}</strong><span class="ci-amt">${rs(x.amount)}</span></div>
@@ -15240,6 +15458,9 @@ window.__swReady = ('serviceWorker' in navigator && (location.protocol === 'http
     // The owner picks the bucket when approving (default Credit). Usman never does.
     const bSel = document.getElementById('cib-' + itemId);
     const bucket = bSel && ['credit', 'cash', 'cp'].includes(bSel.value) ? bSel.value : 'credit';
+    // Or split it between buckets (2026-12-07): still one payment, the parts inside it.
+    const px = 'ci_' + itemId, split = window.SPLIT && SPLIT[px] && SPLIT[px].on;
+    if (split && !splitRefresh(px)) { showToast('The parts must add up exactly to ' + money(amount) + '.', 'error'); return false; }
     const pay = stamped({
       id: 'col-' + it.id, date: it.date, partyId: it.partyId, amount, method: it.method === 'Bank' ? 'Bank' : 'Cash',
       paymentBucket: bucket, notes: 'Recovered by ' + who + (it.note ? ' · ' + it.note : ''),
@@ -15248,11 +15469,26 @@ window.__swReady = ('serviceWorker' in navigator && (location.protocol === 'http
       audioSecs: num(it.audioSecs) || 0, audioPeaks: Array.isArray(it.audioPeaks) ? it.audioPeaks.slice(0, 64).map(num) : null,
       videoId: it.videoId || null, videoMime: it.videoMime || '', videoSecs: num(it.videoSecs) || 0, thumbId: it.thumbId || null
     });
+    if (split) applySplit(pay, splitPartsOf(px));
     st.buyerPayments.push(pay);
-    logActivity(`Approved recovery by ${who}: ${money(amount)} from ${party.name} (${pay.method}, ${bucket === 'cp' ? 'CP' : bucket === 'cash' ? 'Cash' : 'Credit'} bucket)`);
+    logActivity(`Approved recovery by ${who}: ${money(amount)} from ${party.name} (${pay.method}, ${isSplitPayment(pay) ? 'split: ' + splitText(pay) : (bucket === 'cp' ? 'CP' : bucket === 'cash' ? 'Cash' : 'Credit') + ' bucket'})`);
     save();
     markDecided(it, { status: 'approved', paymentId: pay.id });
     return true;
+  };
+  C.split = function (itemId) {
+    const it = C.inbox.find(x => x.id === itemId);
+    if (!it || it.status !== 'waiting') return;
+    const px = 'ci_' + itemId;
+    if (SPLIT[px] && SPLIT[px].on) { splitClose(px); return; }
+    splitOpen(px, {
+      pid: () => it.partyId, amount: () => r2(it.amount),
+      saveBtn: () => document.getElementById('ciok-' + itemId),
+      onToggle: on => {
+        const l = document.getElementById('cibl-' + itemId); if (l) l.style.display = on ? 'none' : '';
+        const b = document.getElementById('cisb-' + itemId); if (b) b.style.display = on ? 'none' : '';
+      }
+    });
   };
   C.askReject = function (itemId) {
     const box = document.getElementById('cia-' + itemId);
