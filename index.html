@@ -3117,6 +3117,11 @@
     @media (hover: hover) { html[data-theme="dark"] .applock .applock-go:hover { background: #FFFFFF; color: #0B1511; } }
     @media (max-width: 640px) { html[data-theme="dark"] .nav.active { color: var(--on-accent); } }
     }
+
+    /* Universal Search (2026-12-07): a result is raw record text with no spaces, so it is
+       allowed to break anywhere and never runs past the card edge on a phone. */
+    #searchCard { overflow-x: hidden; }
+    .searchResult { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
 </style>
 </head>
 <body>
